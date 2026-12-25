@@ -6,6 +6,7 @@ import Busboy from 'busboy';
 import { prisma, uploadDir, uploadPath } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { logError } from '@/lib/error-log';
+import { revalidatePath } from 'next/cache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic';
 const ALLOWED = {
   video: ['.mp4', '.m4v', '.webm', '.mov', '.ogg'],
   material: ['.pdf', '.zip', '.doc', '.docx', '.png', '.jpg', '.jpeg'],
+  teacher: ['.png', '.jpg', '.jpeg'],
 };
 
 /**
@@ -156,16 +158,26 @@ export async function POST(request) {
   if (!user || user.role !== 'admin') return fail('مش مسموح', 403);
 
   const url = new URL(request.url);
-  const kind = url.searchParams.get('kind') === 'material' ? 'material' : 'video';
+  const requestedKind = url.searchParams.get('kind');
+  const kind = requestedKind === 'material' ? 'material' : requestedKind === 'teacher' ? 'teacher' : 'video';
   const lessonId = url.searchParams.get('lessonId') || '';
   const courseId = url.searchParams.get('courseId') || '';
-  const fallback = lessonId && courseId ? `/admin/courses/${courseId}/lessons/${lessonId}` : `/admin/courses/${courseId}`;
+  const teacherId = url.searchParams.get('teacherId') || '';
+  const fallback = kind === 'teacher'
+    ? '/admin/teachers'
+    : lessonId && courseId
+      ? `/admin/courses/${courseId}/lessons/${lessonId}`
+      : `/admin/courses/${courseId}`;
   const back = backUrl(url.searchParams.get('back'), fallback);
 
   let storedFile = null;
   try {
     // فحص المعرّفات قبل استقبال الملف: مفيش فايدة نرفع 512 ميجا وبعدين نرفض
-    if (kind === 'video') {
+    if (kind === 'teacher') {
+      if (!teacherId) throw new Error('المدرّس مش محدد');
+      const exists = await prisma.teacher.findUnique({ where: { id: teacherId }, select: { id: true } });
+      if (!exists) throw new Error('المدرّس مش موجود');
+    } else if (kind === 'video') {
       if (!lessonId) throw new Error('الحصة مش محدد');
       const exists = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true } });
       if (!exists) throw new Error('الحصة مش موجودة');
@@ -187,7 +199,16 @@ export async function POST(request) {
       throw new Error('محتوى الملف مش مطابق لامتداده. ارفع ملف سليم.');
     }
 
-    if (kind === 'video') {
+    if (kind === 'teacher') {
+      const teacher = await prisma.teacher.findUnique({ where: { id: teacherId }, select: { photo: true } });
+      await prisma.teacher.update({ where: { id: teacherId }, data: { photo: file.stored } });
+      // الصورة القديمة بتتشال من على القرص لو كانت ملف مرفوع
+      if (teacher.photo && !/^https?:/i.test(teacher.photo)) {
+        try { fs.unlinkSync(uploadPath(teacher.photo)); } catch { /* مش موجود */ }
+      }
+      revalidatePath('/teachers');
+      revalidatePath('/admin/teachers');
+    } else if (kind === 'video') {
       const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { videoFile: true } });
 
       await prisma.lesson.update({ where: { id: lessonId }, data: { videoFile: file.stored } });

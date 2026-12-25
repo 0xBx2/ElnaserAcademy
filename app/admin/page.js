@@ -1,4 +1,6 @@
 import { prisma } from '@/lib/db';
+import { requireAdmin } from '@/lib/auth';
+import { adminScope } from '@/lib/access';
 import { fmtDate, num } from '@/lib/format';
 import { Plus, Ticket } from '@/components/icons';
 import BarChart from '@/components/admin/BarChart';
@@ -28,6 +30,16 @@ function lastDays(count) {
 
 /** لوحة التحكم: نظرة الأستاذ على شغله — أرقامه هو، من قاعدة بياناته. */
 export default async function AdminHomePage() {
+  const me = await requireAdmin();
+  const scope = adminScope(me);
+
+  // أدمن المادة بيشوف أرقام مادته بس — مفيش إجماليات المنصة كلها
+  const subjectId = scope.level === 'subject' ? scope.subjectId || '__none__' : null;
+  const courseWhere = subjectId ? { subjectId } : {};
+  const studentWhere = subjectId
+    ? { role: 'student', enrollments: { some: { course: { subjectId } } } }
+    : { role: 'student' };
+
   const since = new Date(Date.now() - 30 * DAY);
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
@@ -48,15 +60,22 @@ export default async function AdminHomePage() {
     prisma.user.count({ where: { role: 'student', createdAt: { gte: monthStart } } }),
     prisma.topupRequest.count({ where: { status: 'pending' } }),
     prisma.topupRequest.findMany({
-      where: { status: 'approved', reviewedAt: { gte: since } },
+      where: { status: 'approved', reviewedAt: { gte: since }, ...(subjectId ? { userId: '__none__' } : {}) },
       select: { amount: true, reviewedAt: true, createdAt: true },
     }),
-    prisma.lessonPurchase.findMany({ where: { createdAt: { gte: since } }, select: { amount: true, createdAt: true } }),
+    prisma.lessonPurchase.findMany({
+      where: { createdAt: { gte: since }, ...(subjectId ? { lesson: { course: { subjectId } } } : {}) },
+      select: { amount: true, createdAt: true },
+    }),
     prisma.course.findMany({
+      where: courseWhere,
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
       select: { id: true, title: true, grade: true, isPublished: true, price: true, _count: { select: { lessons: true, enrollments: true } } },
     }),
-    prisma.enrollment.findMany({ select: { courseId: true, createdAt: true, expiresAt: true, userId: true } }),
+    prisma.enrollment.findMany({
+      where: subjectId ? { course: { subjectId } } : {},
+      select: { courseId: true, createdAt: true, expiresAt: true, userId: true },
+    }),
     prisma.attempt.findMany({
       where: { status: 'submitted', submittedAt: { gte: since } },
       select: { examId: true, userId: true, score: true, total: true, submittedAt: true, exam: { select: { title: true, courseId: true } }, user: { select: { name: true } } },

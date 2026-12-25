@@ -72,7 +72,7 @@ async function submitForm(page, placeholder, values) {
 }
 
 (async () => {
-  const course = await prisma.course.findFirst({ where: { title: { contains: 'تانية ثانوي' } }, select: { id: true, title: true, isPublished: true } });
+  const course = await prisma.course.findFirst({ where: { isPublished: true }, select: { id: true, title: true, isPublished: true } });
   if (!course) throw new Error('مفيش كورس اختبار');
   const fixture = await createTestStudent(prisma, { enrollIn: course.id });
   const STUDENT = { phone: fixture.phone, password: fixture.password };

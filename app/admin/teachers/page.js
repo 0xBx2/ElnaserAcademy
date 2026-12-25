@@ -139,6 +139,7 @@ export default async function AdminTeachersPage({ searchParams }) {
         <section className="panel" style={{ marginTop: 18 }}>
           <h2>تعديل مدرّس</h2>
           {teachers.map((teacher) => (
+            <>
             <form key={teacher.id} action={teacherUpdate} style={{ borderTop: '1px solid var(--line)', paddingTop: 14, marginTop: 14 }}>
               <input type="hidden" name="id" value={teacher.id} />
               <div className="form-grid">
@@ -187,6 +188,29 @@ export default async function AdminTeachersPage({ searchParams }) {
                 <button className="btn btn-primary" type="submit">حفظ</button>
               </div>
             </form>
+            <form
+              action={`/api/admin/upload?kind=teacher&teacherId=${teacher.id}&back=${encodeURIComponent('/admin/teachers')}`}
+              method="post"
+              encType="multipart/form-data"
+              style={{ marginTop: 10 }}
+            >
+              <div className="row" style={{ gap: 12, alignItems: 'center' }}>
+                {teacher.photo ? (
+                  <img
+                    src={/^https?:/i.test(teacher.photo) ? teacher.photo : `/api/media/teacher/${teacher.id}`}
+                    alt={teacher.name}
+                    width={44}
+                    height={44}
+                    style={{ borderRadius: '50%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <span className="small muted">من غير صورة — بيظهر أول حرفين من الاسم</span>
+                )}
+                <input className="input" type="file" name="file" accept=".png,.jpg,.jpeg" required style={{ maxWidth: 320 }} />
+                <button className="btn btn-dark" type="submit">رفع الصورة</button>
+              </div>
+            </form>
+            </>
           ))}
         </section>
       ) : null}

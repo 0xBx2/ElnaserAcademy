@@ -53,7 +53,7 @@ export default async function TeachersPage() {
                           <div className="row" style={{ gap: 12, alignItems: 'center', marginBottom: 10 }}>
                             {teacher.photo ? (
                               <img
-                                src={teacher.photo}
+                                src={/^https?:/i.test(teacher.photo) ? teacher.photo : `/api/media/teacher/${teacher.id}`}
                                 alt={teacher.name}
                                 width={48}
                                 height={48}

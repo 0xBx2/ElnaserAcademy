@@ -99,7 +99,7 @@ export async function GET(request, { params }) {
   let wantsDownload = kind === 'material' && new URL(request.url).searchParams.get('dl') === '1';
 
   // حساب مش متأكد بريده مايشوفش أي ملف مدفوع
-  if (user && kind !== 'topup') {
+  if (user && kind !== 'topup' && kind !== 'teacher') {
     const blocked = await emailGate(user);
     if (blocked) return forbidden();
   }
@@ -133,6 +133,13 @@ export async function GET(request, { params }) {
 
     fileName = request.screenshot;
     displayName = 'إثبات التحويل';
+  } else if (kind === 'teacher') {
+    // صور المدرّسين عامة: بتظهر في صفحة المدرّسين لكل زائر
+    const teacher = await prisma.teacher.findUnique({ where: { id }, select: { photo: true, name: true } });
+    if (!teacher || !teacher.photo) return notFound();
+    if (/^https?:/i.test(teacher.photo)) return Response.redirect(teacher.photo, 302);
+    fileName = teacher.photo;
+    displayName = 'teacher-photo';
   } else if (kind === 'material') {
     const material = await prisma.material.findUnique({
       where: { id },
