@@ -70,6 +70,8 @@ async function text(page, url) {
 
     await new Promise((r) => setTimeout(r, 1200)); // نستنى الهايدريشن
     await page.evaluate(() => {
+      const stage = document.querySelector('input[name="stage"][value="general"]');
+      if (stage) stage.click();
       const radio = document.querySelector('input[name="grade"][value="2"]');
       if (radio) radio.click();
     });
@@ -85,7 +87,7 @@ async function text(page, url) {
     await page.waitForFunction(() => location.pathname === '/dashboard', { timeout: 20000 }).catch(() => {});
     check('بعد اختيار الصف بيدخل لوحته', new URL(page.url()).pathname === '/dashboard', page.url());
 
-    const saved = await prisma.user.findUnique({ where: { id: student.id }, select: { grade: true } });
+    const saved = await prisma.user.findUnique({ where: { id: student.id }, select: { grade: true, stage: true } });
     check('الصف اتسجل', saved.grade === '2', saved.grade || 'فاضي');
 
     const log = await prisma.auditLog.findFirst({

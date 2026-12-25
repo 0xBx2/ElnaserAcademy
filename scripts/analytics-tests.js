@@ -70,12 +70,12 @@ async function login(page, identifier, password) {
         isPublished: true,
         questions: {
           create: [
-            { topic: 'symbols', text: 'س١', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 0 },
-            { topic: 'symbols', text: 'س٢', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 1 },
-            { topic: 'symbols', text: 'س٣', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 2 },
-            { topic: 'mole', text: 'س٤', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 3 },
-            { topic: 'mole', text: 'س٥', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 4 },
-            { topic: 'mole', text: 'س٦', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 5 },
+            { topic: 'الرموز والصيغ', text: 'س١', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 0 },
+            { topic: 'الرموز والصيغ', text: 'س٢', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 1 },
+            { topic: 'الرموز والصيغ', text: 'س٣', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 2 },
+            { topic: 'المول والحسابات', text: 'س٤', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 3 },
+            { topic: 'المول والحسابات', text: 'س٥', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 4 },
+            { topic: 'المول والحسابات', text: 'س٦', options: JSON.stringify(['أ', 'ب']), correctIndex: 0, sortOrder: 5 },
           ],
         },
       },
@@ -139,13 +139,13 @@ async function login(page, identifier, password) {
     check('الحصة المكتملة ظاهرة', /حصص مكتملة\s*1/.test(text), text.slice(0, 400));
 
     // نقاط الضعف والدقة لكل موضوع
-    check('موضوع الرموز ظهر كنقطة ضعف', /نقاط الضعف[\s\S]{0,400}رموز وصيغ/.test(text), text.slice(0, 600));
+    check('موضوع الرموز ظهر كنقطة ضعف', /نقاط الضعف[\s\S]{0,400}الرموز والصيغ/.test(text), text.slice(0, 600));
     check('دقة الرموز 33٪', text.includes('33٪'), text.slice(0, 600));
     check('المول ظهر كأقوى موضوع', /أقوى المواضيع[\s\S]{0,200}المول والحسابات/.test(text), text.slice(0, 800));
     check('دقة المول 83٪', text.includes('83٪'), text.slice(0, 800));
 
     const rows = await page.evaluate(() => [...document.querySelectorAll('table.table tbody tr')].map((tr) => tr.innerText.replace(/\s+/g, ' ').trim()));
-    check('جدول الدقة فيه صفين (موضوعين)', rows.filter((row) => /رموز|المول/.test(row)).length >= 2, JSON.stringify(rows.slice(0, 5)));
+    check('جدول الدقة فيه صفين (موضوعين)', rows.filter((row) => /الرموز والصيغ|المول والحسابات/.test(row)).length >= 2, JSON.stringify(rows.slice(0, 5)));
     check('الامتحان ظاهر في جدول الامتحانات', rows.some((row) => row.includes(exam.title)), JSON.stringify(rows.slice(0, 5)));
 
     // السجل

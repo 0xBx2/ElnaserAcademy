@@ -135,13 +135,15 @@ async function login(page, identifier, password) {
     const cookieHeader = adminCookies.map((c) => `${c.name}=${c.value}`).join('; ');
     const form = new FormData();
     form.append('file', new Blob(['#!/bin/sh\n'], { type: 'application/x-sh' }), 'evil.sh');
-    const badRes = await fetch(`${BASE}/api/admin/upload?kind=video&back=${encodeURIComponent('/admin')}`, {
+    const anyLesson = await prisma.lesson.findFirst({ select: { id: true, courseId: true } });
+    const lessonQS = anyLesson ? `&lessonId=${anyLesson.id}&courseId=${anyLesson.courseId}` : '';
+    const badRes = await fetch(`${BASE}/api/admin/upload?kind=video${lessonQS}&back=${encodeURIComponent('/admin')}`, {
       method: 'POST',
       body: form,
       headers: { cookie: cookieHeader },
       redirect: 'manual',
     });
-    const badUrl = decodeURIComponent(badRes.headers.get('location') || '');
+    const badUrl = decodeURIComponent(badRes.headers.get('location') || '').replace(/\+/g, ' ');
     check('امتداد ممنوع بيترفض برسالة عربية', /err=/.test(badUrl) && /نوع الملف مش مسموح/.test(badUrl), badUrl.slice(0, 160));
 
     const wrongType = new FormData();
