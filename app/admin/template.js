@@ -14,7 +14,7 @@ export default async function AdminTemplate({ children }) {
           {flash.message}
         </p>
       ) : null}
-      {flash ? <FlashClear /> : null}
+      {flash ? <FlashClear ts={flash.ts} /> : null}
       {children}
     </>
   );

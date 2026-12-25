@@ -18,7 +18,7 @@ export default async function RootTemplate({ children }) {
           <p className={flash.kind === 'err' ? 'form-err' : 'form-ok'}>{flash.message}</p>
         </div>
       ) : null}
-      {flash ? <FlashClear /> : null}
+      {flash ? <FlashClear ts={flash.ts} /> : null}
       {children}
     </>
   );
