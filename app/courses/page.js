@@ -47,8 +47,9 @@ export default async function CoursesPage({ searchParams }) {
       where: {
         isPublished: true,
         ...(scopedSubjectIds ? { subjectId: { in: scopedSubjectIds } } : {}),
-        ...(activeGrade ? { grade: activeGrade } : {}),
-        ...(activeStage ? { stage: activeStage } : {}),
+        // الكورس اللي مش محدد له صف/مرحلة بيخص الاتنين، فلازم يظهر لكل طالب
+        ...(activeGrade ? { OR: [{ grade: activeGrade }, { grade: null }] } : {}),
+        ...(activeStage ? { AND: [{ OR: [{ stage: activeStage }, { stage: null }] }] } : {}),
         ...(activeSubject ? { subjectId: activeSubject.id } : {}),
       },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
