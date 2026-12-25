@@ -81,16 +81,23 @@ async function login(page, identifier, password) {
       'سطر ناقص | أ | ب',
       `سؤال بصعوبة غلط ${STAMP} | أ | ب | ج | د | 1 | symbols | صعب جدا`,
     ].join('\n');
+    // نستنى React يمسك الصفحة قبل الضغط: الضغط قبل الهيدريشن بيعمل POST أصلي
+    // والراوتر بعدها بيرجع للرابط من غير ?ok، فالرسالة كانت بتضيع (سباق).
+    await page.waitForFunction(() => {
+      const form = [...document.querySelectorAll('form')].find((node) => node.querySelector('textarea[name="questions"]'));
+      if (!form) return false;
+      return Object.keys(form).some((key) => key.startsWith('__reactFiber$') || key.startsWith('__reactProps$'));
+    }, { timeout: 15000 });
     await page.evaluate((value) => {
       const form = [...document.querySelectorAll('form')].find((node) => node.querySelector('textarea[name="questions"]'));
       form.querySelector('textarea[name="questions"]').value = value;
       form.querySelector('button[type="submit"]').click();
     }, block);
     let afterImport = '';
-    for (let i = 0; i < 20; i += 1) {
+    for (let i = 0; i < 30; i += 1) {
       await s(400);
       afterImport = await page.evaluate(() => document.body.innerText);
-      if (/اتضاف 2 سؤال/.test(afterImport)) break;
+      if (/اتضاف 2 سؤال/.test(afterImport) && /اتخطى 2/.test(afterImport)) break;
     }
     check('الاستيراد بيقول اتضاف واتخطى', /اتضاف 2 سؤال/.test(afterImport) && /اتخطى 2/.test(afterImport), afterImport.slice(0, 300));
 
