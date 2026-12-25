@@ -87,6 +87,7 @@ model User {
   topups      TopupRequest[]
   purchases   LessonPurchase[]
   subjectSubscriptions SubjectSubscription[]
+  outboundMessages    OutboundMessage[]
 
 }
 
@@ -648,4 +649,61 @@ model SubscriptionTeacher {
 
   @@unique([subscriptionId, teacherId])
   @@index([teacherId])
+}
+
+/// بوت واتساب مربوط — الرسائل بتتوزع على البوتات دي وكل واحد له حد يومي.
+model WhatsAppSender {
+  id         String    @id @default(cuid())
+  label      String
+  phone      String
+  endpoint   String? // رابط الإرسال الخاص بالبوت (فاضي = البوت العام من الإعدادات)
+  token      String? // مفتاح البوت (سيرفر بس)
+  isActive   Boolean   @default(true)
+  dailyCap   Int       @default(80)
+  sentToday  Int       @default(0)
+  sentTotal  Int       @default(0)
+  dayKey     String    @default("") // يوم آخر تصفير للعدّاد
+  lastSentAt DateTime?
+  lastError  String?
+  createdAt  DateTime  @default(now())
+
+  messages OutboundMessage[]
+}
+
+/// طابور الإرسال: رسالة لكل مستلم، وبتتعاد على بوت تاني لو الأول فشل.
+model OutboundMessage {
+  id          String          @id @default(cuid())
+  userId      String?
+  user        User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  toPhone     String
+  body        String
+  kind        String          @default("broadcast") // broadcast | subscription | reminder
+  status      String          @default("queued") // queued | sent | failed | skipped
+  senderId    String?
+  sender      WhatsAppSender? @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  broadcastId String?
+  broadcast   Broadcast?      @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
+  attempts    Int             @default(0)
+  error       String?
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  createdAt   DateTime        @default(now())
+
+  @@index([status, scheduledAt])
+  @@index([broadcastId])
+}
+
+/// رسالة كتبها الأدمن وبتتبعت لمجموعة مستلمين.
+model Broadcast {
+  id          String    @id @default(cuid())
+  title       String
+  body        String
+  target      String    @default("all") // all | subscribers | stage | grade | subject
+  targetValue String?
+  recipients  Int       @default(0)
+  status      String    @default("draft") // draft | queued | sent
+  createdBy   String?
+  createdAt   DateTime  @default(now())
+
+  messages OutboundMessage[]
 }
