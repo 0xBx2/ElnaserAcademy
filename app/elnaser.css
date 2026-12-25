@@ -433,3 +433,53 @@ a.lesson-row:hover { background: var(--paper-2); }
 .side-card { box-shadow: none; border: 1px solid var(--line); }
 .side-price { font-family: var(--font-head-stack); font-weight: 800; color: var(--ink); }
 .empty .art.mark-naser { height: 46px; }
+
+/* ---------- الدخول والتسجيل: عمود واحد في وسط الورقة ---------- */
+.en-auth {
+  min-height: calc(100vh - 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px 72px;
+  background: var(--paper);
+}
+.en-auth-inner { width: 100%; max-width: 440px; text-align: center; }
+.en-auth-mark { height: 56px; width: auto; margin: 0 auto 22px; display: block; }
+.en-auth h1 {
+  margin: 0;
+  font-family: var(--font-head-stack);
+  font-weight: 800;
+  font-size: clamp(24px, 3vw, 30px);
+  color: var(--ink);
+}
+.en-auth-sub { margin: 10px 0 0; font-size: 14.5px; color: var(--muted); }
+.en-auth-card {
+  margin-top: 28px;
+  padding: 26px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: start;
+}
+.en-auth-foot {
+  margin-top: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.en-auth-foot a { color: var(--accent); font-weight: 600; }
+.en-auth-note {
+  margin: 26px auto 0;
+  max-width: 42ch;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--muted);
+}
+.en-auth-brand {
+  margin: 10px 0 0;
+  font-family: var(--font-mono-stack);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}

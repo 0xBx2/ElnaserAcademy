@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser, safeNext } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { LoginForm } from '@/components/auth/Forms';
-import { Check } from '@/components/icons';
+import { EmblemMark } from '@/components/naser/Emblem';
 
 export const metadata = { title: 'تسجيل الدخول' };
 
@@ -15,42 +15,29 @@ export default async function LoginPage({ searchParams }) {
   const settings = await getSettings();
 
   return (
-    <div className="auth-shell">
-      <aside className="auth-aside">
-        <div>
-          <span className="eyebrow">دخول الطلاب</span>
-          <h2>كمّل من المكان اللي وقفت فيه.</h2>
-          <p>حصصك، مذكراتك، وامتحاناتك كلها محفوظة في حسابك — ونتايجك بتفضل معاك.</p>
+    <div className="en-auth">
+      <div className="en-auth-inner">
+        <EmblemMark className="en-auth-mark" />
+        <h1>تسجيل الدخول</h1>
+        <p className="en-auth-sub">ادخل برقم الموبايل أو البريد الإلكتروني.</p>
 
-          <div className="auth-points">
-            <div className="auth-point">
-              <Check /> تقدمك في كل درس محفوظ.
-            </div>
-            <div className="auth-point">
-              <Check /> محاولات الامتحانات ودرجاتك في مكان واحد.
-            </div>
-            <div className="auth-point">
-              <Check /> مذكرات PDF لكل حصة طول ما اشتراكك ساري.
-            </div>
-          </div>
-        </div>
-
-        <p className="small" style={{ color: 'rgba(247,243,234,.4)' }}>
-          {settings.siteName} · {settings.teacherName}
-        </p>
-      </aside>
-
-      <div className="auth-form-wrap">
-        <div className="auth-card">
-          <h1>تسجيل الدخول</h1>
-          <p>ادخل برقم الموبايل أو البريد الإلكتروني.</p>
+        <div className="en-auth-card">
           <LoginForm next={next} />
-          <div className="auth-foot">
-            لسه معندكش حساب؟ <a href="/signup">اعمل حساب جديد</a>
-            <br />
-            <span className="small">ولي أمر؟ <a href="/signup/parent">اعمل حساب ولي أمر</a></span>
-          </div>
         </div>
+
+        <div className="en-auth-foot">
+          <span>
+            لسه معندكش حساب؟ <a href="/signup">اعمل حساب جديد</a>
+          </span>
+          <span className="small">
+            ولي أمر؟ <a href="/signup/parent">اعمل حساب ولي أمر</a>
+          </span>
+        </div>
+
+        <p className="en-auth-note">
+          حصصك ومذكراتك ونتايج امتحاناتك محفوظة في حسابك، وبتكمل من المكان اللي وقفت فيه.
+        </p>
+        <p className="en-auth-brand">{settings.siteName}</p>
       </div>
     </div>
   );

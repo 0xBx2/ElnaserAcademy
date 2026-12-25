@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser, safeNext } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { SignupForm } from '@/components/auth/Forms';
-import { Check } from '@/components/icons';
+import { EmblemMark } from '@/components/naser/Emblem';
 
 export const metadata = { title: 'إنشاء حساب' };
 
@@ -15,40 +15,26 @@ export default async function SignupPage({ searchParams }) {
   const settings = await getSettings();
 
   return (
-    <div className="auth-shell">
-      <aside className="auth-aside">
-        <div>
-          <span className="eyebrow">حساب جديد</span>
-          <h2>ابدأ الكيمياء بطريقة مرتبة.</h2>
-          <p>حساب واحد بيفتحلك كل دروسك، حصصك، مذكراتك، وامتحاناتك بدرجاتها.</p>
+    <div className="en-auth">
+      <div className="en-auth-inner">
+        <EmblemMark className="en-auth-mark" />
+        <h1>إنشاء حساب</h1>
+        <p className="en-auth-sub">دقيقة واحدة وتقدر تبدأ.</p>
 
-          <div className="auth-points">
-            <div className="auth-point">
-              <Check /> الحصص مرتبة بترتيب المنهج، مش مقاطع مبعترة.
-            </div>
-            <div className="auth-point">
-              <Check /> امتحان بعد كل جزء، ودرجتك بتظهر على طول.
-            </div>
-            <div className="auth-point">
-              <Check /> مذكرة PDF مع كل حصة تقدر تحمّلها.
-            </div>
-          </div>
-        </div>
-
-        <p className="small" style={{ color: 'rgba(247,243,234,.4)' }}>
-          {settings.siteName} · {settings.teacherName}
-        </p>
-      </aside>
-
-      <div className="auth-form-wrap">
-        <div className="auth-card">
-          <h1>إنشاء حساب</h1>
-          <p>دقيقة واحدة وتقدر تبدأ.</p>
+        <div className="en-auth-card">
           <SignupForm next={next} />
-          <div className="auth-foot">
-            عندك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a>
-          </div>
         </div>
+
+        <div className="en-auth-foot">
+          <span>
+            عندك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a>
+          </span>
+        </div>
+
+        <p className="en-auth-note">
+          حساب واحد بيفتحلك دروسك وحصصك ومذكراتك وامتحاناتك بدرجاتها.
+        </p>
+        <p className="en-auth-brand">{settings.siteName}</p>
       </div>
     </div>
   );

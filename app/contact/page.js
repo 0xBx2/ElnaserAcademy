@@ -4,14 +4,14 @@ import { Ticket, WhatsApp } from '@/components/icons';
 
 export const metadata = {
   title: 'تواصل',
-  description: 'تواصل مع أستاذ الكيمياء محمد سامي شهاب — واتساب وموبايل وحسابات التواصل.',
+  description: 'تواصل مع أكاديمية الناصر التعليمية — واتساب وموبايل وحسابات التواصل.',
 };
 
 export default async function ContactPage() {
   const settings = await getSettings();
   const waNumber = intlPhone(settings.whatsapp || settings.phone || '');
   const waLink = waNumber
-    ? `https://wa.me/${waNumber}?text=${encodeURIComponent('أهلاً، محتاج أسأل عن دروس الكيمياء')}`
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent('أهلاً، محتاج أسأل عن الدروس')}`
     : '';
 
   const rows = [

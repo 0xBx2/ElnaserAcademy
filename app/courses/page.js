@@ -12,7 +12,7 @@ import { BookOpen } from '@/components/icons';
 export const dynamic = 'force-dynamic';
 export const metadata = {
   title: TERMS.course.theMany,
-  description: 'دروس الكيمياء للأول والثاني والثالث الثانوي — حصص فيديو، مذكرات PDF، وامتحانات.',
+  description: 'دروس العربية والرياضيات والإنجليزية والعلوم الشرعية — حصص فيديو، مذكرات PDF، وامتحانات.',
 };
 
 export default async function CoursesPage({ searchParams }) {

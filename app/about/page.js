@@ -4,7 +4,7 @@ import { About, Faq, CtaBand } from '@/components/landing/Story';
 
 export const metadata = {
   title: 'عن الأستاذ',
-  description: 'محمد سامي شهاب — أستاذ الكيمياء، ومنهج المنصة في الشرح والمذكرات والامتحانات.',
+  description: 'أكاديمية الناصر التعليمية — عربي ورياضيات وإنجليزي وعلوم شرعية، ومنهج المنصة في الشرح والمذكرات والامتحانات.',
 };
 
 export default async function AboutPage() {

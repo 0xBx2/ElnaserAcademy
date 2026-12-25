@@ -4,7 +4,7 @@ import { getCurrentUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'البحث — أكاديمية الناصر التعليمية',
-  description: 'بحث واحد في الكورسات والحصص والامتحانات وأدوات معمل الكيمياء.',
+  description: 'بحث واحد في الكورسات والحصص والامتحانات والمذكرات.',
 };
 
 export default async function SearchPage({ searchParams }) {
