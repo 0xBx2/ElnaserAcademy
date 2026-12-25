@@ -1,5 +1,5 @@
 import { requireParent } from '@/lib/auth';
-import { EmptyParentArt } from '@/components/chem/Illustrations';
+import { EmblemMark } from '@/components/naser/Emblem';
 import { prisma } from '@/lib/db';
 import { fmtDate, fmtDateTime, gradeLabel, num } from '@/lib/format';
 import { unlinkChildAction } from '@/lib/actions/parent';
@@ -150,7 +150,7 @@ export default async function ParentPage() {
               <div className="panel">
                 <div className="panel-body">
                   <div className="empty">
-                    <EmptyParentArt />
+                    <EmblemMark className="mark-naser art" />
                     <p>لسه مفيش طالب مربوط. استخدم الفورم اللي جنب.</p>
                   </div>
                 </div>

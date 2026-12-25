@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Lock, Shield, Ticket, Wallet } from '@/components/icons';
-import { BuretteMark, FlaskMark, TubeMark } from '@/components/chem/Illustrations';
 import { TERMS } from '@/lib/labels';
 
 const GROUPS = [
@@ -16,8 +15,8 @@ const GROUPS = [
     items: [
       { href: '/admin/subjects', label: 'المواد', icon: Grid, superOnly: true },
       { href: '/admin/teachers', label: 'المدرّسون', icon: Cap, superOnly: true },
-      { href: '/admin/courses', label: TERMS.course.theMany, icon: FlaskMark },
-      { href: '/admin/exams', label: 'الامتحانات', icon: TubeMark },
+      { href: '/admin/courses', label: TERMS.course.theMany, icon: BookOpen },
+      { href: '/admin/exams', label: 'الامتحانات', icon: Clipboard },
       { href: '/admin/homework', label: 'الواجبات', icon: Clipboard },
     ],
   },
@@ -30,7 +29,7 @@ const GROUPS = [
       { href: '/admin/codes', label: 'أكواد الاشتراك', icon: Ticket, superOnly: true },
       { href: '/admin/admins', label: 'حسابات الإدارة', icon: Shield, superOnly: true },
       { href: '/admin/security', label: 'أمان الحساب', icon: Lock, superOnly: true },
-      { href: '/admin/wallet', label: 'المحفظة', icon: BuretteMark, superOnly: true },
+      { href: '/admin/wallet', label: 'المحفظة', icon: Chart, superOnly: true },
     ],
   },
   {

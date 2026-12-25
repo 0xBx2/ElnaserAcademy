@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { GRADES, STAGES, gradeLabel, stageLabel } from '@/lib/format';
-import { EmptyCoursesArt, GradeMark, MoleculeMark } from '@/components/chem/Illustrations';
+import { EmptyCoursesArt, GradeMark } from '@/components/chem/Illustrations';
+import { Grid } from '@/components/icons';
 import { scopeStage, scopeTrack } from '@/lib/grade-scope';
 import { TERMS } from '@/lib/labels';
 import CourseCard from '@/components/CourseCard';
@@ -89,7 +90,7 @@ export default async function CoursesPage({ searchParams }) {
           {pinnedGrade ? null : (
           <div className="row" style={{ marginTop: 12 }}>
             <a className={`chip${activeGrade ? '' : ' chip-ember'}`} href={activeSubject ? `/courses?subject=${activeSubject.slug}` : '/courses'}>
-              <MoleculeMark />
+              <Grid width={14} height={14} />
               كل الصفوف
             </a>
             {GRADES.map((row) => (
