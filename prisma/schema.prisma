@@ -281,6 +281,7 @@ model Lesson {
   notes     LessonNote[]
   planItems StudyPlanItem[]
   chapters  LessonChapter[]
+  subscriptions SubjectSubscription[]
   questions LessonQuestion[]
 
   @@index([courseId])
@@ -615,10 +616,14 @@ model SubjectSubscription {
   id        String    @id @default(cuid())
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subjectId String
-  subject   Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  subjectId String?
+  subject   Subject?  @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   stage     String? // أزهر | عام
   grade     String? // 1 | 2 | 3
+  plan      String    @default("subject") // full = كل المواد | subject = مادة شهرية | lesson = حصة واحدة
+  lessonId  String? // لو الخطة حصة واحدة
+  lesson    Lesson?   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  codeId    String? // لو الاشتراك اتفعّل بكود
   status    String    @default("pending") // pending | approved | rejected | canceled
   price     Int       @default(0)
   note      String?
