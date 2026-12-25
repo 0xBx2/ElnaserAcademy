@@ -7,11 +7,16 @@
 
 | الحقل | القيمة |
 |---|---|
-| Startup Command | `bash -lc 'cd /home/container && git fetch --depth=1 origin main && git reset --hard origin/main && npm install --omit=dev && node start.js'` |
+| Startup Command | `bash -lc 'cd /home/container && git init -q && git remote add origin https://github.com/0xBx2/ElnaserAcademy.git 2>/dev/null; git fetch --depth=1 origin main && git reset --hard origin/main && npm install --omit=dev && node start.js'` |
 | `MAIN_FILE` | `start.js` |
 | `NODE_ARGS` | (فاضي) |
 | `NODE_PACKAGES` | (فاضي) |
-| `PORT` | البورت اللي البانل بيديه (25568 مثلًا) |
+| `PORT` | البورت اللي البانل بيديه (25569 للسيرفر الجديد) |
+
+**ليه `git init` + `git remote add`؟** السيرفر الجديد بيبدأ بكونتينر فاضي: مفيش `.git` خالص،
+فأول أمر `git fetch` بيفشل بـ `fatal: not a git repository` و exit 128. السطر الأول بيعمل
+ريبو فاضي وبيوصّل الـ remote، وبعد كده الـ fetch بيشتغل. الـ `2>/dev/null;` مقصودة: من تاني
+restart الـ remote موجود بالفعل، والخطأ بيتغطى والتنفيذ بيكمّل.
 
 كل restart بيعمل fetch + reset على origin/main، وبعدها `start.js` بيتولى:
 `prisma migrate deploy` → `seed` (لو ADMIN_PHONE متظبط) → `next build` (لو المصدر اتغيّر) → `next start`.
