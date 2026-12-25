@@ -402,3 +402,23 @@
 
 .section-head .eyebrow { color: var(--gold); }
 .section-title { font-family: var(--font-head-stack); font-weight: 800; }
+
+/* ---------- صفحة المدرّسين: سجل بأسماء وأدوار ---------- */
+.en-tlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.en-trow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.en-trow b { font-family: var(--font-head-stack); font-weight: 700; font-size: 18px; color: var(--ink); }
+.en-trole {
+  display: inline-block;
+  margin-inline-start: 10px;
+  font-size: 12.5px;
+  color: var(--gold);
+}
+.en-trow p { margin: 8px 0 0; font-size: 14px; line-height: 1.9; color: var(--muted); max-width: 62ch; }
+.en-empty-note { color: var(--muted); font-size: 14px; }

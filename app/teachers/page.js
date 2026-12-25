@@ -1,22 +1,18 @@
 import { prisma } from '@/lib/db';
-import { getSettings } from '@/lib/settings';
 import { intlPhone } from '@/lib/format';
+import { EmblemMark } from '@/components/naser/Emblem';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'المدرّسون',
-  description: 'مدرّسو العربية والرياضيات والإنجليزية في أكاديمية الناصر التعليمية.',
+  description: 'مدرّسو العربية والرياضيات والإنجليزية والعلوم الشرعية في أكاديمية الناصر التعليمية.',
 };
 
-function initials(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  const letters = parts.filter((part) => !/^(د\.|أ\.|dr\.?|mr\.?)$/i.test(part)).slice(0, 2);
-  return letters.map((part) => part[0]).join('');
-}
+const AR = ['٠١', '٠٢', '٠٣', '٠٤', '٠٥', '٠٦', '٠٧', '٠٨', '٠٩', '١٠'];
+const num = (i) => AR[i] || String(i + 1);
 
 export default async function TeachersPage() {
-  const settings = await getSettings();
   const subjects = await prisma.subject.findMany({
     where: { isPublished: true },
     orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
@@ -31,73 +27,49 @@ export default async function TeachersPage() {
         <div className="wrap">
           <span className="eyebrow">المدرّسون</span>
           <h1>مدرّسو الأكاديمية</h1>
-          <p>مدرّس لكل مادة: العربية، الرياضيات، والإنجليزية — لطلاب الأزهر والمرحلة الثانوية والعامة.</p>
+          <p>مدرّس مسؤول عن كل مادة، من أول حصة لحد آخر امتحان.</p>
         </div>
       </div>
 
-      <section className="section">
-        <div className="wrap">
+      <section className="en-sec">
+        <div className="en-wrap">
           {subjects.length ? (
-            subjects.map((subject) => (
-              <div key={subject.id} style={{ marginBottom: 34 }}>
-                <h2 style={{ fontSize: 20, marginBottom: 14 }}>
-                  {subject.icon ? `${subject.icon} ` : ''}
-                  {subject.name}
-                </h2>
+            subjects.map((subject, i) => (
+              <div key={subject.id} style={{ marginBottom: 46 }}>
+                <div className="en-sec-head">
+                  <span className="en-sec-num">{num(i)}</span>
+                  <h2>{subject.name}</h2>
+                </div>
                 {subject.teachers.length ? (
-                  <div className="course-grid">
+                  <ul className="en-tlist">
                     {subject.teachers.map((teacher) => {
                       const wa = intlPhone(teacher.whatsapp || teacher.phone || '');
                       return (
-                        <div className="card card-pad" key={teacher.id}>
-                          <div className="row" style={{ gap: 12, alignItems: 'center', marginBottom: 10 }}>
-                            {teacher.photo ? (
-                              <img
-                                src={/^https?:/i.test(teacher.photo) ? teacher.photo : `/api/media/teacher/${teacher.id}`}
-                                alt={teacher.name}
-                                width={48}
-                                height={48}
-                                style={{ borderRadius: '50%', objectFit: 'cover' }}
-                              />
-                            ) : (
-                              <span
-                                aria-hidden="true"
-                                style={{
-                                  width: 48,
-                                  height: 48,
-                                  borderRadius: '50%',
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  background: 'var(--surface-2, rgba(255,255,255,0.06))',
-                                  fontWeight: 700,
-                                }}
-                              >
-                                {initials(teacher.name)}
-                              </span>
-                            )}
-                            <div>
-                              <b>{teacher.name}</b>
-                              {teacher.title ? <div className="small muted">{teacher.title}</div> : null}
-                            </div>
+                        <li key={teacher.id} className="en-trow">
+                          <div>
+                            <b>{teacher.name}</b>
+                            {teacher.title ? <span className="en-trole">{teacher.title}</span> : null}
+                            {teacher.bio ? <p>{teacher.bio}</p> : null}
                           </div>
-                          {teacher.bio ? <p className="small muted">{teacher.bio}</p> : null}
                           {wa ? (
-                            <a className="btn btn-quiet btn-sm" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">
+                            <a className="btn btn-ghost btn-sm" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">
                               واتساب
                             </a>
                           ) : null}
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 ) : (
-                  <p className="small muted">مدرّس المادة بيتحدد قريب.</p>
+                  <p className="en-empty-note">مدرّس المادة بيتحدد قريب.</p>
                 )}
               </div>
             ))
           ) : (
-            <p className="small muted">مفيش مواد منشورة لحد الآن.</p>
+            <div className="empty">
+              <EmblemMark className="mark-naser art" />
+              <p>مفيش مواد منشورة لحد الآن.</p>
+            </div>
           )}
         </div>
       </section>
