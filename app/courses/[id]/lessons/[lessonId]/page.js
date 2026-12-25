@@ -287,6 +287,9 @@ export default async function LessonPage({ params }) {
               <span className="mono">{num(lesson.materials.length)} مذكرة</span>
             </div>
             <div className="panel-body">
+              <a className="btn btn-ghost btn-sm btn-block" href={`/courses/${id}/lessons/${lesson.id}/practice`} style={{ marginBottom: 14 }}>
+                تدريب على أسئلة الحصة
+              </a>
               {lesson.materials.length ? (
                 lesson.materials.map((material) => (
                   <MaterialOpen

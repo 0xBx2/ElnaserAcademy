@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Cap, Chart, Clipboard, Grid, Home, Lock, Shield, Ticket, Wallet } from '@/components/icons';
+import { Bell, BookOpen, Cap, Chart, Clipboard, Grid, Home, Lock, Shield, Ticket, Wallet, WhatsApp } from '@/components/icons';
 import { TERMS } from '@/lib/labels';
 
 const GROUPS = [
@@ -17,6 +17,10 @@ const GROUPS = [
       { href: '/admin/teachers', label: 'المدرّسون', icon: Cap, superOnly: true },
       { href: '/admin/courses', label: TERMS.course.theMany, icon: BookOpen },
       { href: '/admin/exams', label: 'الامتحانات', icon: Clipboard },
+      { href: '/admin/bank', label: 'بنك الأسئلة', icon: BookOpen },
+      { href: '/admin/subscriptions', label: 'طلبات الاشتراك', icon: Ticket },
+      { href: '/admin/broadcasts', label: 'الرسائل والبث', icon: Bell },
+      { href: '/admin/senders', label: 'بوتات الواتساب', icon: WhatsApp },
       { href: '/admin/homework', label: 'الواجبات', icon: Clipboard },
     ],
   },
