@@ -361,3 +361,44 @@
 
 /* الرسمة في الحالة الفاضية: علامة الناصر بدل رسمة المعمل */
 .empty .art.mark-naser { width: auto; height: 46px; opacity: 0.55; }
+
+/* ============================================================
+   الصفحات الداخلية بنفس لغة الرئيسية: خطوط رفيعة، مفيش ظلال،
+   مفيش كروت طايرة، والحواف أهدى.
+   ============================================================ */
+
+.page-head {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding-block: 46px 34px;
+}
+.page-head h1 { font-family: var(--font-head-stack); font-weight: 800; color: var(--ink); }
+.page-head .eyebrow { color: var(--gold); }
+.page-head p { color: var(--muted); }
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+  border-radius: 999px;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip-ember { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+[data-theme='dark'] .chip-ember { color: #120D1C; }
+.chip-teal { background: transparent; border-color: var(--ok); color: var(--ok); }
+
+.course-card { box-shadow: none; }
+.course-card:hover { transform: none; box-shadow: none; border-color: var(--accent); }
+.course-accent { height: 3px; background: var(--accent); }
+.course-accent.accent-cyan { background: var(--accent); opacity: 0.55; }
+.course-accent.accent-violet { background: var(--accent); }
+.course-accent.accent-gold { background: var(--gold); }
+.course-title { font-family: var(--font-head-stack); font-weight: 700; }
+.course-body { padding: 20px 20px 16px; }
+
+.card { box-shadow: none; }
+.btn { border-radius: var(--radius-sm); }
+.btn-primary { box-shadow: none; }
+
+.section-head .eyebrow { color: var(--gold); }
+.section-title { font-family: var(--font-head-stack); font-weight: 800; }
