@@ -1,0 +1,607 @@
+// مخطط قاعدة البيانات — SQLite
+// المستخدمين، الكورسات، الدروس، المذكرات، الامتحانات والأسئلة،
+// أكواد الاشتراك، محاولات الطلاب، والإعدادات.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// تذكرة مؤقتة بين كلمة السر وكود التحقق بخطوتين. جدول جديد، مش تعديل على جدول قائم.
+model TwoFactorTicket {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  phone        String   @unique
+  guardianPhone String? // رقم ولي الأمر (مطلوب عند تسجيل الطالب)
+  parentCode   String?  @unique // كود بيشاركه الطالب مع ولي أمره عشان يربط حسابه
+  email        String?  @unique
+  passwordHash String
+  emailVerified Boolean @default(false)
+  verifyMethod String? // email | admin — إزاي الحساب اتأكد
+  verifiedBy   String? // الأدمن اللي أكّد الحساب يدويًا
+  verifiedAt   DateTime?
+  phoneVerified Boolean @default(false)
+  // التحقق بخطوتين للأدمن. الأعمدة كلها nullable عشان الإضافة تبقى ALTER TABLE
+  // عادي من غير إعادة بناء الجدول أو أي backfill.
+  totpSecret   String? // السر الحالي (نشط) — قاعدة البيانات نفسها هي حدود الثقة
+  totpPendingSecret String? // سر التفعيل اللي لسه ما اتأكّدش
+  totpPendingAt DateTime?
+  totpEnabledAt DateTime? // موجود = التفعيل شغال
+  totpLastStep Int? // آخر خطوة زمنية اتستخدمت — بيمنع إعادة استخدام نفس الكود
+  totpRecovery String? // أكواد الاسترداد: مصفوفة JSON من الهاشات بس
+  totpFailCount Int?
+  totpLockedUntil DateTime?
+  otpHash      String? // هاش كود التحقق (الكود نفسه مش بيتخزن)
+  otpExpires   DateTime?
+  otpAttempts  Int      @default(0)
+  otpSentAt    DateTime?
+  emailTokenHash   String? // هاش توكن تأكيد البريد (التوكن نفسه مش بيتخزن)
+  emailTokenExpires DateTime?
+  resetTokenHash   String?
+  resetExpires     DateTime?
+  role         String   @default("student") // student | parent | admin
+  stage        String? // أزهر | عام — للطالب
+  adminLevel   String? // super | subject — للأدمن بس
+  adminSubjectId String? // مادة الأدمن لما يكون adminLevel = subject
+  adminSubject Subject? @relation("SubjectAdmins", fields: [adminSubjectId], references: [id], onDelete: SetNull)
+  twoFactorTickets TwoFactorTicket[]
+  submissions  Submission[]
+  notifications Notification[]
+  notificationPref NotificationPref?
+  grade        String?
+  isActive     Boolean  @default(true)
+  mustChangePassword Boolean @default(false) // باسورد مؤقت (من الإعداد الأولي) لازم يتغير قبل أي استخدام
+  createdAt    DateTime @default(now())
+  lastLoginAt  DateTime?
+  deviceKey    String? // الجهاز الحالي المسموح له (جهاز واحد في نفس الوقت)
+  deviceSeenAt DateTime?
+
+  sessions    Session[]
+  enrollments Enrollment[]
+  attempts    Attempt[]
+  progress    LessonProgress[]
+  lessonViews LessonView[]
+  redemptions Redemption[]
+  parentLinks ParentLink[] @relation("ParentSide")
+  bookmarks   LessonBookmark[]
+  lessonNotes LessonNote[]
+  lessonAnswers LessonQuestionAnswer[]
+  planItems   StudyPlanItem[]
+  childLinks  ParentLink[] @relation("StudentSide")
+  wallet      WalletEntry[]
+  topups      TopupRequest[]
+  purchases   LessonPurchase[]
+}
+
+// حركة في محفظة الطالب: كل credit/debit سطر لوحده (مفيش رقم واحد بيتعدّل)
+model WalletEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int // موجب = إيداع، سالب = خصم (بالجنيه)
+  kind      String // topup | admin_credit | purchase | refund
+  reason    String?
+  refType   String?
+  refId     String?
+  actorId   String? // الأدمن اللي عمل الحركة
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// طلب شحن رصيد: الطالب بيرفعه، والأدمن بيراجعه
+model TopupRequest {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount       Int
+  reference    String
+  screenshot   String? // اسم الملف المرفوع في مجلد الرفع
+  status       String    @default("pending") // pending | approved | rejected
+  note         String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([status])
+  @@index([userId])
+}
+
+// شراء درس من الرصيد
+model LessonPurchase {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  amount    Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+}
+
+// ربط حساب ولي الأمر بالطالب: بيتعمل بكود من حساب الطالب + رقم موبايله
+model ParentLink {
+  id        String   @id @default(cuid())
+  parentId  String
+  parent    User     @relation("ParentSide", fields: [parentId], references: [id], onDelete: Cascade)
+  studentId String
+  student   User     @relation("StudentSide", fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([parentId, studentId])
+  @@index([studentId])
+}
+
+// كل فتحة فيديو لطالب: عدد الفتحات + موضع الوقوف + وقت المشاهدة
+model LessonView {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  opens        Int      @default(0)
+  watchSeconds Int      @default(0)
+  lastPosition Int      @default(0) // آخر ثانية وقف عندها
+  durationSeconds Int   @default(0) // طول الفيديو اللي المتصفح شافه
+  finished     Boolean  @default(false) // خلّص الفيديو لآخره
+  firstAt      DateTime @default(now())
+  lastAt       DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([lessonId])
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip        String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+
+  @@index([expiresAt])
+}
+
+// المادة: عربي / رياضيات / إنجليزي ... كل مادة ليها مدرّسها وكورساتها
+model Subject {
+  id          String   @id @default(cuid())
+  name        String // اسم المادة بالعربي
+  nameEn      String? // الاسم بالإنجليزي
+  slug        String   @unique // للروابط: arabic | math | english
+  icon        String? // إيموجي أو مفتاح أيقونة
+  color       String   @default("blue") // لون المادة في الواجهة (من theme.css)
+  description String?
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  teachers Teacher[]
+  courses  Course[]
+  admins   User[]  @relation("SubjectAdmins")
+
+  @@index([sortOrder])
+}
+
+// المدرّس: تابع لمادة واحدة. الصورة اختيارية لحد ما تتوفر صور المدرّسين.
+model Teacher {
+  id        String   @id @default(cuid())
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  name      String
+  title     String? // المسمى: مدرّس أول، رئيس القسم ...
+  bio       String?
+  photo     String? // اسم ملف الصورة في مجلد الرفع — فاضي = حروف الاسم بدل الصورة
+  phone     String?
+  whatsapp  String?
+  email     String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  courses Course[]
+
+  @@index([subjectId, sortOrder])
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  subjectId   String? // المادة اللي الكورس تابع لها
+  subject     Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  teacherId   String? // المدرّس اللي بيدرّس الكورس (لازم يكون تابع لنفس المادة)
+  teacher     Teacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  title       String
+  subtitle    String?
+  description String?
+  stage       String? // أزهر | عام — الكورس بيخص مرحلة واحدة (فاضي = المرحلتين)
+  grade       String? // الصف: 1 | 2 | 3 (ثانوي)
+  track       String? // المسار (اختياري): مسار الهندسة وعلوم الحاسبات ...
+  price       Int      @default(0) // بالجنيه المصري، 0 = مجاني
+  isPublished Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  accent      String   @default("blue") // لون الكارت: blue | cyan | gold | violet
+  createdAt   DateTime @default(now())
+
+  lessons     Lesson[]
+  materials   Material[]
+  exams       Exam[]
+  assignments Assignment[]
+  enrollments Enrollment[]
+  codes       Code[]
+  redemptions Redemption[]
+
+  @@index([subjectId, grade])
+}
+
+model Lesson {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title       String
+  summary     String?
+  videoUrl    String? // لينك يوتيوب/فيديو خارجي
+  videoFile   String? // اسم الملف المرفوع في مجلد الرفع
+  duration    Int? // بالدقايق
+  isFree      Boolean  @default(false) // درس مفتوح للجميع كمعاينة
+  publishAt   DateTime? // نشر مجدول: الحصة بتظهر للطلاب من الوقت ده
+  maxOpens    Int      @default(3) // عدد مرات فتح الفيديو لكل طالب
+  price       Int      @default(0) // سعر الدرس لو بيتباع لوحده من رصيد الطالب
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  materials Material[]
+  progress  LessonProgress[]
+  exams     Exam[]
+  views     LessonView[]
+  assignments Assignment[]
+  bookmarks LessonBookmark[]
+  notes     LessonNote[]
+  planItems StudyPlanItem[]
+  chapters  LessonChapter[]
+  questions LessonQuestion[]
+
+  @@index([courseId])
+
+  @@index([publishAt])
+}
+
+model Material {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId    String?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title       String
+  fileName    String? // ملف مرفوع (PDF) في مجلد الرفع
+  fileSize    Int?
+  externalUrl String? // أو لينك خارجي
+  downloadPolicy String? // null أو 'view' = قراءة بس | 'download' = تحميل مسموح
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([courseId])
+  @@index([lessonId])
+}
+
+model Enrollment {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  source    String    @default("code") // code | admin
+  codeId    String?
+  createdAt DateTime  @default(now())
+  expiresAt DateTime?
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model Code {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  // scope = year: كود لسنة دراسية، الطالب بيختار الحصة اللي يفتحها
+  // scope = course: الأكواد القديمة اللي اتباعت على درس كامل (لسه شغالة زي ما هي)
+  // scope = quota: كود بيفتح عدد حصص (lessonQuota) للطالب نفسه، حصة كل مرة
+  scope        String    @default("course")
+  year         String? // السنة الدراسية للكود الجديد
+  courseId     String?
+  course       Course?   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  usedByUserId String? // الطالب اللي استخدم الكود
+  usedOnLessonId String? // الحصة اللي اتفتحت بالكود
+  usedAt       DateTime?
+  lessonQuota  Int?    // عدد الحصص اللي الكود بيفتحها (scope = quota). فاضي = كود حصة واحدة أو درس كامل
+  quotaUsed    Int     @default(0) // كام حصة اتصرفت من الكوتة
+  durationDays Int? // مدة الاشتراك بالأيام (فاضي = مفتوح)
+  maxUses      Int       @default(1)
+  uses         Int       @default(0)
+  note         String?
+  isActive     Boolean   @default(true)
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+  createdBy    String?
+  batch        String? // رقم الدفعة: بيجمع الأكواد اللي اتولدت مع بعض في ورقة واحدة
+
+  redemptions Redemption[]
+
+  @@index([courseId])
+  @@index([batch])
+}
+
+model Redemption {
+  id        String   @id @default(cuid())
+  codeId    String
+  code      Code     @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([codeId])
+}
+
+model Exam {
+  id                String   @id @default(cuid())
+  courseId          String
+  course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId          String? // لو الامتحان تابع لدرس معيّن
+  lesson            Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title             String
+  description       String?
+  durationMinutes   Int      @default(30)
+  passScore         Int      @default(50) // نسبة النجاح ٪
+  maxAttempts       Int      @default(3)
+  isPublished       Boolean  @default(true)
+  publishAt         DateTime? // نشر مجدول: الامتحان بيظهر للطلاب من الوقت ده
+  shuffleQuestions  Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([courseId])
+  @@index([lessonId])
+
+  @@index([publishAt])
+}
+
+model Question {
+  id           String  @id @default(cuid())
+  examId       String
+  exam         Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  topic        String? // موضوع السؤال (من QUESTION_TOPICS) — أساس كشف نقاط الضعف
+  difficulty   String? // easy | medium | hard
+  text         String
+  options      String // JSON array من الاختيارات
+  correctIndex Int
+  points       Int     @default(1)
+  explanation  String?
+  sortOrder    Int     @default(0)
+
+  @@index([examId])
+}
+
+model Attempt {
+  id          String    @id @default(cuid())
+  examId      String
+  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  score       Int       @default(0)
+  total       Int       @default(0)
+  answers     String? // JSON { questionId: optionIndex }
+  status      String    @default("open") // open | submitted
+
+  @@index([examId, userId])
+}
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  courseId    String
+  completedAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+}
+
+// سجل عمليات الإدارة: مين عمل إيه وامتى
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorName  String?
+  action     String
+  targetType String?
+  targetId   String?
+  meta       String?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Assignment {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId    String?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  dueAt       DateTime?
+  maxScore    Int      @default(10)
+  isPublished Boolean  @default(true)
+  publishAt   DateTime? // نشر مجدول للواجب
+  createdAt   DateTime @default(now())
+
+  submissions Submission[]
+
+  @@index([courseId])
+  @@index([lessonId])
+
+  @@index([publishAt])
+}
+
+model Submission {
+  id           String   @id @default(cuid())
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text         String
+  imageUrl     String?
+  submittedAt  DateTime @default(now())
+  score        Int?
+  feedback     String?
+  gradedAt     DateTime?
+  gradedById   String?
+
+  @@unique([assignmentId, userId])
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // homework | lesson | exam | subscription | announcement
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  dedupeKey String? // مفتاح فريد لكل إشعار متكرر (زي تذكير انتهاء اشتراك) عشان ميتكررش
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt])
+}
+
+// تفضيلات الإشعارات: أنواع مكتومة للطالب (فاضية = بيوصله كل حاجة)
+model NotificationPref {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  muted       String    @default("") // "lesson,exam"
+  pausedUntil DateTime? // إيقاف كل الإشعارات لحد التاريخ ده (فاضي = مفيش إيقاف)
+  updatedAt   DateTime  @updatedAt
+}
+
+// المفضلة: دروس محفوظة عند الطالب
+model LessonBookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+// ملاحظات الطالب على الدرس (واحدة لكل درس)
+model LessonNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+// فصول داخل فيديو الحصة: عنوان + وقت البداية بالثواني
+model LessonChapter {
+  id           String   @id @default(cuid())
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title        String
+  startSeconds Int
+  sortOrder    Int      @default(0)
+
+  @@index([lessonId, startSeconds])
+}
+
+// سؤال بيظهر للطالب وهو بيتفرج عند ثانية معيّنة
+model LessonQuestion {
+  id           String   @id @default(cuid())
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  atSeconds    Int
+  text         String
+  options      String // JSON array
+  correctIndex Int
+  explanation  String?
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+
+  answers LessonQuestionAnswer[]
+
+  @@index([lessonId, atSeconds])
+}
+
+// إجابة الطالب: واحدة لكل سؤال — بعد ما يجاوب السؤال مابيظهرلوش تاني
+model LessonQuestionAnswer {
+  id          String   @id @default(cuid())
+  questionId  String
+  question    LessonQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pickedIndex Int
+  isCorrect   Boolean
+  answeredAt  DateTime @default(now())
+
+  @@unique([questionId, userId])
+  @@index([userId])
+}
+
+// مخطط المذاكرة: بند لكل يوم (حصة أو مهمة حرة)
+model StudyPlanItem {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  lessonId        String?
+  lesson          Lesson?   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  planDate        DateTime // بداية اليوم بتوقيت القاهرة
+  durationMinutes Int       @default(30)
+  doneAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([userId, planDate])
+}
