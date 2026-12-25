@@ -3,6 +3,7 @@ import { getCurrentUser, isAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { completedLessonIds, lessonAccess } from '@/lib/access';
 import { fmtMinutes, fmtPhone, isDirectVideo, num, videoEmbed } from '@/lib/format';
+import { signMedia } from '@/lib/media-token';
 import { markLessonComplete } from '@/lib/actions/progress';
 import { saveLessonNote, toggleBookmark } from '@/lib/actions/student-notes';
 import { isLive } from '@/lib/publish-window';
@@ -128,6 +129,7 @@ export default async function LessonPage({ params }) {
   // فتحات الفيديو: كل فتحة بتتسجل، والحد من إعداد الحصة
   const admin = isAdmin(user);
   let opensBlocked = false;
+  const videoToken = lesson.videoFile && user ? signMedia({ kind: 'video', id: lesson.id, userId: user.id, ttlSeconds: 600 }) : '';
   let watermarkLabel = '';
   let resumeAt = 0;
   let videoFinished = false;
@@ -190,7 +192,7 @@ export default async function LessonPage({ params }) {
         {lesson.videoFile ? (
           // الفيديو المرفوع بيتبعت من راوت محمي بيتأكد من الاشتراك
           <ResumePlayer
-            src={`/api/media/video/${lesson.id}`}
+            src={`/api/media/video/${lesson.id}${videoToken ? `?t=${videoToken}` : ''}`}
             resumeAt={resumeAt}
             finished={videoFinished}
             noteHostId="resume-note-host"

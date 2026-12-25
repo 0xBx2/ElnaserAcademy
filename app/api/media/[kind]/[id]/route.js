@@ -5,6 +5,7 @@ import { prisma, uploadPath } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { courseAccess, hasLessonPurchase, lessonAccess } from '@/lib/access';
 import { emailGate } from '@/lib/verify-gate';
+import { verifyMedia } from '@/lib/media-token';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -91,6 +92,19 @@ function streamFile(filePath, contentType, displayName, rangeHeader, disposition
 export async function GET(request, { params }) {
   const { kind, id } = await params;
   const user = await getCurrentUser();
+
+  // توكن قصير العمر: لو موجود لازم يكون صالح وللطالب اللي في الجلسة نفسها
+  const token = new URL(request.url).searchParams.get('t');
+  if (token) {
+    if (!user) return forbidden();
+    const check = verifyMedia(token, { kind, id, userId: user.id });
+    if (!check.ok) {
+      return new Response(
+        check.reason === 'expired' ? 'الرابط ده انتهت صلاحيته، افتح الحصة تاني' : 'الرابط مش صالح للحساب ده',
+        { status: 403 },
+      );
+    }
+  }
 
   let fileName = null;
   let displayName = '';
