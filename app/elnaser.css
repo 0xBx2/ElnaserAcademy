@@ -141,10 +141,10 @@
   font-family: var(--font-body-stack);
   font-size: 12.5px;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--gold);
 }
 .en-kicker::before,
-.en-kicker::after { content: ''; width: 34px; height: 1px; background: var(--line-strong); }
+.en-kicker::after { content: ''; width: 34px; height: 1px; background: var(--gold); opacity: 0.5; }
 .en-display {
   font-family: var(--font-head-stack);
   font-weight: 800;
@@ -172,7 +172,7 @@
   gap: 0;
   margin: 44px auto 0;
   padding: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--gold);
   max-width: 720px;
 }
 .en-stats li {
@@ -205,7 +205,7 @@
   font-family: var(--font-mono-stack);
   font-size: 12px;
   letter-spacing: 0.18em;
-  color: var(--accent);
+  color: var(--gold);
   padding-top: 6px;
 }
 .en-sec-head h2 {
@@ -237,6 +237,7 @@
   transition: background-color 0.15s ease, padding-inline 0.15s ease;
 }
 .en-register a:hover { background: var(--paper-2); padding-inline: 16px; }
+.en-register a:hover h3 { color: var(--accent); }
 .en-register .en-rnum {
   font-family: var(--font-mono-stack);
   font-size: 13px;
@@ -273,7 +274,7 @@
   font-family: var(--font-mono-stack);
   font-size: 11px;
   letter-spacing: 0.2em;
-  color: var(--accent);
+  color: var(--gold);
 }
 .en-step h3 {
   margin: 12px 0 8px;
@@ -291,6 +292,14 @@
   padding-block: 66px;
   text-align: center;
 }
+.en-quote .en-wrap::before {
+  content: '';
+  display: block;
+  width: 46px;
+  height: 2px;
+  margin: 0 auto 26px;
+  background: var(--gold);
+}
 .en-quote blockquote {
   margin: 0 auto;
   max-width: 22ch;
@@ -305,7 +314,7 @@
   font-style: normal;
   font-size: 12.5px;
   letter-spacing: 0.1em;
-  color: rgba(248, 243, 233, 0.62);
+  color: var(--gold);
 }
 
 /* ---------- المدرّسون ---------- */
