@@ -33,8 +33,8 @@
   --accent-btn-hover: #46249E;
   --accent-soft: #EFE8FD;
 
-  --gold: #A97C2F;
-  --gold-deep: #7E5A16;
+  --gold: #8A5F1B;
+  --gold-deep: #6F4E12;
   --gold-soft: #F7EFDD;
   --gold-ink: #67480F;
 
@@ -483,3 +483,6 @@ a.lesson-row:hover { background: var(--paper-2); }
   letter-spacing: 0.14em;
   color: var(--gold);
 }
+
+/* بند الاقتباس غامق في الثيمين، فالذهبي بتاعه لازم يبقى الفاتح */
+[data-theme='light'] .en-quote cite { color: #D9B166; }
