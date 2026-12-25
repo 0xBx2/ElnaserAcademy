@@ -658,3 +658,12 @@ a.lesson-row:hover { background: var(--paper-2); }
 .en-status-approved { border-color: var(--ok); color: var(--ok); }
 .en-status-pending { border-color: var(--gold); color: var(--gold); }
 @media (max-width: 860px) { .en-plans { grid-template-columns: 1fr; } }
+
+/* ---------- التدريب على بنك الأسئلة ---------- */
+.en-practice-score { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+.en-practice-score b { font-family: var(--font-head-stack); font-size: 34px; color: var(--accent); }
+.en-practice-score span { color: var(--muted); font-size: 13px; }
+.en-practice-row b { font-family: var(--font-head-stack); font-weight: 700; font-size: 16px; line-height: 1.8; }
+.en-practice-opts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.en-practice-row p.ok { color: var(--ok); font-size: 13.5px; margin: 10px 0 0; }
+.en-practice-row p.bad { color: var(--danger); font-size: 13.5px; margin: 10px 0 0; }

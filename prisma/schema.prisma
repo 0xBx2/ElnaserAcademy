@@ -288,6 +288,8 @@ model Lesson {
   @@index([courseId])
 
   @@index([publishAt])
+  bankQuestions BankQuestion[]
+
 }
 
 model Material {
@@ -706,4 +708,23 @@ model Broadcast {
   createdAt   DateTime  @default(now())
 
   messages OutboundMessage[]
+}
+
+/// بنك أسئلة الحصة: المدرّس بيدخل أسئلة وتفسيرها، والطالب بيتدرب عليها
+/// والامتحانات بتتولّد منها.
+model BankQuestion {
+  id           String   @id @default(cuid())
+  lessonId     String
+  lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  text         String
+  options      String // JSON array
+  correctIndex Int
+  explanation  String?
+  difficulty   String   @default("medium") // easy | medium | hard
+  topic        String?
+  isActive     Boolean  @default(true)
+  createdBy    String?
+  createdAt    DateTime @default(now())
+
+  @@index([lessonId, isActive])
 }
