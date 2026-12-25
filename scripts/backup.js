@@ -59,6 +59,7 @@ const MODELS = [
   'lessonNote',
   'studyPlanItem',
   'notificationPref',
+  'twoFactorTicket',
 ];
 
 const TABLE_NAMES = {
@@ -93,6 +94,7 @@ const TABLE_NAMES = {
   lessonNote: 'LessonNote',
   studyPlanItem: 'StudyPlanItem',
   notificationPref: 'NotificationPref',
+  twoFactorTicket: 'TwoFactorTicket',
 };
 
 // عينة ثابتة للتحقق: أول صف من الجداول المهمة (بمعرّف مرتب) لازم يبقى زي ما هو

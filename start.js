@@ -89,12 +89,12 @@ const PORT_SOURCE = resolved.name;
 if (!process.env.DATABASE_URL) {
   fail(
     'Environment variable DATABASE_URL is not set. It must point at the SQLite file, for example:\n' +
-      '      DATABASE_URL="file:/home/container/elshehab-data/elshehab.db"'
+      '      DATABASE_URL="file:/home/container/elnaser-data/elshehab.db"'
   );
 }
 
 if (!process.env.UPLOAD_DIR) {
-  log('WARN: UPLOAD_DIR is not set - using ./elshehab-data/uploads');
+  log('WARN: UPLOAD_DIR is not set - using ./elnaser-data/uploads');
 }
 
 if (!process.env.BASE_URL) {
@@ -175,7 +175,7 @@ function schemaChanged() {
 
 function main() {
   console.log('');
-  log(`Elshehab platform starting on port ${PORT} (from ${PORT_SOURCE})`);
+  log(`Elnaser Academy starting on port ${PORT} (from ${PORT_SOURCE})`);
   console.log('');
 
   // قاعدة البيانات: ترقية المخطط لو فيه migrations (آمنة ومتكررة)

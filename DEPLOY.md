@@ -1,171 +1,55 @@
-# النشر على Pterodactyl (سيرفر الأستاذ)
+# النشر على Pterodactyl
 
-المنصة بتشتغل جوه سيرفر Node.js في البانل، والبورت بيحدده البانل، والدومين
-`shehabc.duckdns.org` بيتمدّم من الهوست على البورت ده عن طريق reverse proxy.
+المنصة Node.js جوه سيرفر في البانل. البورت بيجي من البانل، والدومين بيتمدّم من الهوست
+على البورت ده بـ nginx + Let's Encrypt.
 
----
-
-## 1) قبل ما تبدأ
-
-- Node.js 18.18 أو أحدث جوه السيرفر (البانل بيوفّره في egg بتاع Node.js).
-- مساحة على القرص للفيديوهات والمذكرات: **5 جيجا على الأقل** (الفيديوهات بتاخد مكان).
-- الرام: البناء محتاج **1 جيجا على الأقل** (والأفضل 1.5 جيجا). التشغيل العادي محتاج حوالي 300 ميجا.
-
-## 2) إعدادات الـ egg في البانل
+## 1) إعدادات الـ egg
 
 | الحقل | القيمة |
 |---|---|
-| Startup Command | `node "/home/container/${MAIN_FILE}" ${NODE_ARGS}` |
+| Startup Command | `bash -lc 'cd /home/container && git fetch --depth=1 origin main && git reset --hard origin/main && npm install --omit=dev && node start.js'` |
 | `MAIN_FILE` | `start.js` |
-| `NODE_PACKAGES` | (فاضي) |
 | `NODE_ARGS` | (فاضي) |
-| `PORT` | البورت اللي البانل بيديه (متغيّر بيئة جاهز) |
+| `NODE_PACKAGES` | (فاضي) |
+| `PORT` | البورت اللي البانل بيديه (25568 مثلًا) |
 
-ملحوظة: البانل بيشغّل `npm install` لو فيه `package.json`، وبعدها بيشغّل `start.js`.
-`start.js` هو اللي بيبني المشروع أول مرة (أو لما الكود يتغيّر) وبعدها بيشغّل السيرفر.
+كل restart بيعمل fetch + reset على origin/main، وبعدها `start.js` بيتولى:
+`prisma migrate deploy` → `seed` (لو ADMIN_PHONE متظبط) → `next build` (لو المصدر اتغيّر) → `next start`.
 
-**حزم التشغيل:** `prisma` (الـCLI) موجود في `dependencies` مش `devDependencies`، لأن
-`start.js` بيشغّله في كل تشغيل (`prisma migrate deploy`). كده `npm install --omit=dev`
-بينزّله برضه، ومش معتمدين على سلوك npm مع الـpeer dependencies. أي حزمة تانية محتاجة
-وقت التشغيل لازم تتحط في `dependencies` مش `devDependencies`.
-
-**عنوان الـIP:** حدود المحاولات وعمود IP في سجل التدقيق بيقروا `x-forwarded-for` بس لما
-`TRUST_PROXY=1` متظبط في متغيرات البيئة. ده صح لما فيه nginx قدام السيرفر (اللي بيحط الهيدر
-بنفسه). لو السيرفر مكشوف على النت مباشرة، سيب المتغيّر فاضي — ساعتها الهيدر مش موثوق،
-والحدود المبنية على الحساب بس هي اللي بتشتغل.
-
-## 3) متغيّرات البيئة (Environment Variables)
-
-من صفحة السيرفر في البانل → Startup / Environment، ضيف المتغيّرات دي:
+## 2) متغيّرات البيئة
 
 ```
-DATABASE_URL=file:/home/container/elshehab-data/elshehab.db
-UPLOAD_DIR=/home/container/elshehab-data/uploads
-BASE_URL=https://shehabc.duckdns.org
+DATABASE_URL=file:/home/container/elnaser-data/elnaser.db
+UPLOAD_DIR=/home/container/elnaser-data/uploads
+BASE_URL=https://<اسم-الدومين>.duckdns.org
 MAX_UPLOAD_MB=512
-
-ADMIN_NAME=محمد سامي شهاب
+TRUST_PROXY=1
+ADMIN_NAME=أكاديمية الناصر التعليمية
 ADMIN_PHONE=01xxxxxxxxx
-ADMIN_PASSWORD=كلمة-سر-قوية-هنا
+ADMIN_PASSWORD=<كلمة سر قوية>
 ```
 
-- `DATABASE_URL` و `UPLOAD_DIR` **برة مجلد الكود** (`/home/container/elshehab-data`)
-  عشان البيانات والملفات تفضل موجودة مع كل تحديث.
-- `PORT` البانل بيضيفه لوحده — متكتبهوش.
-- ممنوع تحط أي أسرار في الريبو. `.env` مش بيتعمل commit أصلًا.
+`DATABASE_URL` و`UPLOAD_DIR` برة مجلد الكود. `PORT` البانل بيضيفه، متكتبهوش.
+ممنوع أي سر في الريبو.
 
-## 3-ب) البريد (اختياري لحد ما يبقى عندك مزوّد)
+## 3) أول تشغيل
 
-تأكيد البريد واستعادة كلمة السر بيستخدموا SMTP. ضيف المتغيّرات دي لو عايزهم:
+1. البانل بيعمل `npm install` و`node start.js` لوحده.
+2. `start.js` بيعمل migrate + seed (بي-create أول **super admin** من `ADMIN_PHONE` و`ADMIN_PASSWORD`).
+3. محتوى تجريبي (اختياري): `node prisma/seed.js --demo` من كونسول السيرفر.
+4. باقي المدرّسين والمواد والصور من `/admin`.
 
-```
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=you@example.com
-SMTP_PASS=كلمة-سر-التطبيق
-MAIL_FROM=you@example.com
-MAIL_FROM_NAME=أكاديمية الناصر التعليمية
-```
+## 4) برة التطبيق
 
-- لو سبتهم فاضيين، المنصة بتشتغل عادي والبريد بيتعطّل، ولوحة التحكم > الإعدادات
-  بتقول «الإرسال مش متظبط».
-- بعد ما تظبطهم، فعّل «إلزام تأكيد البريد» من نفس الصفحة.
-- أي مزوّد مجاني بيدي «كلمة سر تطبيق» (App Password) بدل كلمة السر العادية.
+- DuckDNS: اسم جديد يشاور على IP السيرفر.
+- nginx: نفس بلوك الموقع التاني، مع `proxy_pass http://127.0.0.1:<PORT>;` و`X-Forwarded-For`.
+- الشهادة: `certbot --nginx -d <الدومين>`.
+- Security group: 80 و443 للعالم، والبورت الداخلي مش محتاج يفتح لو nginx على نفس الجهاز.
 
-## 4) أول تشغيل
+## 5) بعد أول تشغيل
 
-1. من الـ console في البانل، شغّل مرة واحدة:
-
-   ```bash
-   node prisma/seed.js --demo
-   ```
-
-   ده بيعمل حساب الأستاذ (أدمن) من `ADMIN_PHONE` و `ADMIN_PASSWORD`،
-   ومحتوى تجريبي (كورس + درس + امتحان) تقدر تمسحه بعدين من لوحة التحكم.
-
-   > لو نسيت تحدد `ADMIN_PASSWORD`، السكربت بيولّد واحد ويطبعه في الكونسول مرة واحدة.
-
-2. اضغط Start (أو Restart). اللوج بيقول:
-   - `بناء جديد مطلوب: ...` أول مرة، وبعدها
-   - `هستخدم البناء الموجود: البناء الموجود محدّث.`
-
-3. افتح `https://shehabc.duckdns.org` — المفروض تلاقي الصفحة الرئيسية.
-4. ادخل على `/admin` بالرقم وكلمة السر.
-
-## 5) التحديثات بعد كده
-
-كل تحديث يدوي (مفيش deploy تلقائي):
-
-```bash
-git fetch --all
-git reset --hard origin/main
-```
-
-بعدين Restart من البانل. `start.js` بيكتشف إن الكود اتغيّر، بيعمل build جديد مرة واحدة،
-وبيشغّل السيرفر. البيانات والملفات مش بتتأثر لأنها برة الريبو.
-
-## 6) النسخ الاحتياطي
-
-كل حاجة مهمة في مجلد واحد: `/home/container/elshehab-data`
-
-```bash
-tar -czf backup-$(date +%F).tar.gz -C /home/container elshehab-data
-```
-
-## 7) لو حصلت مشكلة
-
-| الرسالة | الحل |
-|---|---|
-| `متغيّر PORT مش متظبط` | البانل مش بيبعت PORT — راجع إعدادات الـ egg. |
-| `متغيّر DATABASE_URL مش متظبط` | ضيفه في Environment Variables. |
-| `فشل: بناء المشروع` و `JavaScript heap out of memory` | الرام قليلة. زوّد الرام لـ 1.5 جيجا أو أضف swap. |
-| الصفحة بتفتح 502 | السيرفر لسه بيبني، أو البورت مش مطابق للبروكسي. راجع اللوج. |
-| الفيديوهات مش بتشتغل | تأكد إن `UPLOAD_DIR` موجود ومكتوب فيه، وإن حجم الملف أقل من `MAX_UPLOAD_MB`. |
-
-## 8) الـ reverse proxy على الهوست
-
-على الهوست (nginx) لازم يبقى فيه:
-
-```nginx
-server {
-    server_name shehabc.duckdns.org;
-    client_max_body_size 600M;   # عشان رفع الفيديوهات
-
-    location / {
-        proxy_pass http://127.0.0.1:PORT;   # نفس البورت اللي البانل بيديه
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;
-    }
-}
-```
-
-`BASE_URL` لازم يبقى `https://shehabc.duckdns.org` عشان الكوكيز تتعمل `Secure`.
-
-### HSTS — سطر في nginx
-
-المنصة بتبعت `Strict-Transport-Security` بنفسها لما `BASE_URL` يبدأ بـ `https://`.
-لو عايزه من nginx كمان (أو لو البانل بيقف قدامها)، حطه في بلوك الـ server:
-
-```nginx
-add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-```
-
-**متضيفش `preload`** قبل ما تتأكد إن كل النطاقات الفرعية شغالة على https — الخطوة دي
-صعب التراجع عنها (المتصفحات بتحفظها شهور).
-
-### التحقق بخطوتين
-
-- التفعيل من **الطلاب → أمان الحساب**. الأستاذ يحتاج تطبيق مصادقة على موبايله.
-- أكواد الاسترداد بتظهر مرة واحدة وقت التفعيل — لازم يحفظها.
-- **لو الموبايل وأكواد الاسترداد ضاعوا**: من على السيرفر، جوه مجلد المشروع:
-
-```bash
-node scripts/2fa-reset.js 01xxxxxxxxx
-```
-
-بيمسح التحقق بخطوتين للحساب ده بس، ويسجّل العملية في سجل التدقيق. بعده يدخل بكلمة السر
-ويفعّلها من جديد. السكربت محتاج وصول للسيرفر — يعني لازم حد عنده SSH، وده المقصود.
+- `/` بيفتح والفوتر فيه «Dev By Haydra».
+- `/login` بيدخل بـ ADMIN_PHONE.
+- `/admin/subjects` فيه 4 مواد، و`/admin/teachers` فيها 5 مدرّسين.
+- `/courses` بتعرض كورسات المنشورة، و`/teachers` صور المدرّسين.
+- اللوج مكتوب فيه `prisma migrate deploy` ثم `next build` ثم `next start` من غير أخطاء.
