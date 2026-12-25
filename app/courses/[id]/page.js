@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getCurrentUser, isAdmin } from '@/lib/auth';
-import { BeakerMark, EmptyLessonsArt, FlaskMark } from '@/components/chem/Illustrations';
+import { EmblemMark } from '@/components/naser/Emblem';
 import { courseInTrack, scopeTrack } from '@/lib/grade-scope';
 import { prisma } from '@/lib/db';
 import { liveExamWhere } from '@/lib/exam-window';
@@ -156,7 +156,7 @@ export default async function CoursePage({ params }) {
                   >
                     <span className="lesson-n">{String(index + 1).padStart(2, '0')}</span>
                     <span className={`ico${isDone ? ' done' : unlocked ? '' : ' locked'}`}>
-                      {isDone ? <Check /> : unlocked ? <FlaskMark /> : <Lock />}
+                      {isDone ? <Check /> : unlocked ? <Play width={14} height={14} /> : <Lock />}
                     </span>
                     <span className="lesson-row-main">
                       <span className="lesson-row-title">{lesson.title}</span>
@@ -185,7 +185,7 @@ export default async function CoursePage({ params }) {
             </div>
           ) : (
             <div className="empty">
-              <EmptyLessonsArt />
+              <EmblemMark className="mark-naser art" />
               <p>الحصص هتتنزل هنا قريب.</p>
             </div>
           )}
@@ -197,7 +197,7 @@ export default async function CoursePage({ params }) {
                 {course.materials.map((material) => (
                   <div className="note-row" key={material.id}>
                     <span className="note-ico">
-                      <BeakerMark />
+                      <FileText width={16} height={16} />
                     </span>
                     <span className="note-main">
                       <b>{material.title}</b>

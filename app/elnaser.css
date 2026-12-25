@@ -422,3 +422,14 @@
 }
 .en-trow p { margin: 8px 0 0; font-size: 14px; line-height: 1.9; color: var(--muted); max-width: 62ch; }
 .en-empty-note { color: var(--muted); font-size: 14px; }
+
+/* ---------- صفحات الدرس: الحصص والمذكرات بنفس السجل ---------- */
+.lesson-list { border-top: 1px solid var(--line-strong); }
+.lesson-row { border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding: 16px 4px; }
+a.lesson-row:hover { background: var(--paper-2); }
+.lesson-row .ico { background: transparent !important; border: 1px solid var(--line-strong); border-radius: 50%; }
+.lesson-row .ico.done { border-color: var(--ok); }
+.lesson-row-title { font-family: var(--font-head-stack); font-weight: 700; }
+.side-card { box-shadow: none; border: 1px solid var(--line); }
+.side-price { font-family: var(--font-head-stack); font-weight: 800; color: var(--ink); }
+.empty .art.mark-naser { height: 46px; }
