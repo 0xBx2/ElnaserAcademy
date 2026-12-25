@@ -25,7 +25,11 @@ export default function SiteHeader({ settings, user, unread = 0 }) {
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   const homeHref = user?.role === 'admin' ? '/admin' : user?.role === 'parent' ? '/parent' : '/dashboard';
-  const links = NAV.map((item) => (
+  // الطالب بس بيشوف «تقدمي» و«الاشتراك» في القائمة
+  const nav = user?.role === 'student'
+    ? [...NAV.slice(0, 3), { href: '/progress', label: 'تقدمي' }, { href: '/subscribe', label: 'الاشتراك' }, ...NAV.slice(3)]
+    : NAV;
+  const links = nav.map((item) => (
     <a key={item.href} href={item.href} className={`nav-link${isActive(item.href) ? ' is-active' : ''}`}>
       {item.label}
     </a>
