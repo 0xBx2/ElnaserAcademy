@@ -46,6 +46,9 @@ function loadEnvFile() {
 }
 
 loadEnvFile();
+// مسارات التخزين بتتحوّل لمطلقة جوه مجلد التشغيل قبل أي خطوة (migrate/seed/build/start)
+const storage = require('./scripts/env-paths.js').prepareStorage(ROOT);
+log('storage: db=' + storage.dbFile + ' uploads=' + storage.uploadDir);
 const NEXT_BIN = path.join(ROOT, 'node_modules', 'next', 'dist', 'bin', 'next');
 const BUILD_ID = path.join(ROOT, '.next', 'BUILD_ID');
 
@@ -86,16 +89,8 @@ const resolved = resolvePort();
 const PORT = resolved.port;
 const PORT_SOURCE = resolved.name;
 
-if (!process.env.DATABASE_URL) {
-  fail(
-    'Environment variable DATABASE_URL is not set. It must point at the SQLite file, for example:\n' +
-      '      DATABASE_URL="file:/home/container/elnaser-data/elshehab.db"'
-  );
-}
-
-if (!process.env.UPLOAD_DIR) {
-  log('WARN: UPLOAD_DIR is not set - using ./elnaser-data/uploads');
-}
+// DATABASE_URL و UPLOAD_DIR مضمونين بعد prepareStorage: لو مش متظبطين بيبقوا
+// ./elnaser-data جوه مجلد التشغيل، ولو نسبيين بيتحوّلوا لمطلق جوه نفس المجلد.
 
 if (!process.env.BASE_URL) {
   log('WARN: BASE_URL is not set - using http://localhost:' + PORT);

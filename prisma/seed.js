@@ -16,6 +16,9 @@ const { PrismaClient } = require('@prisma/client');
 
 require('dotenv').config();
 
+// نفس تجهيز start.js: مسارات مطلقة جوه مجلد التشغيل حتى لو .env فيه مسار نسبي
+const storage = require('../scripts/env-paths.js').prepareStorage(path.resolve(__dirname, '..'));
+
 const prisma = new PrismaClient();
 const DEMO = process.argv.includes('--demo');
 // --reset-password: يعيد ضبط باسورد الأدمن الموجود من ADMIN_PASSWORD (افتراضيًا مش بيلمسه)
@@ -29,17 +32,10 @@ function normalizePhone(value) {
 }
 
 async function main() {
-  // مجلد قاعدة البيانات ومجلد الرفع
-  const url = String(process.env.DATABASE_URL || '');
-  const match = url.match(/^file:(.+)$/);
-  if (match) {
-    const dbPath = path.resolve(__dirname, match[1]);
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  // مجلد قاعدة البيانات ومجلد الرفع: prepareStorage فوق عملهم بالفعل، والتحقق هنا للتأكيد
+  for (const dir of [path.dirname(storage.dbFile), storage.uploadDir]) {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   }
-  fs.mkdirSync(path.resolve(process.env.UPLOAD_DIR || path.join('..', 'elshehab-data', 'uploads')), {
-    recursive: true,
-    mode: 0o700,
-  });
 
   const phone = normalizePhone(process.env.ADMIN_PHONE || '');
   if (!phone) {
