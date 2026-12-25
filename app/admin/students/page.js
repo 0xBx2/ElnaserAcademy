@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { readFlash } from '@/lib/flash';
 import { requireAdmin } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { enrollmentDelete, studentEnroll, studentResetPassword, studentUpdate, studentVerify, studentsBulk } from '@/lib/actions/admin-people';
@@ -12,6 +13,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminStudentsPage({ searchParams }) {
   const params = await searchParams;
+  const flash = await readFlash();
   const term = String(params?.q || '').trim();
   const viewer = await requireAdmin();
   const scope = adminScope(viewer);
@@ -75,6 +77,7 @@ export default async function AdminStudentsPage({ searchParams }) {
 
   return (
     <>
+      {flash ? <p className={flash.kind === 'err' ? 'form-err' : 'form-ok'}>{flash.message}</p> : null}
       {params?.ok ? <p className="form-ok">{params.ok}</p> : null}
       {params?.err ? <p className="form-err">{params.err}</p> : null}
 

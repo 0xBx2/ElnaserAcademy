@@ -21,6 +21,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 const DEFAULT_TESTS = [
   'scripts/admin-bootstrap-tests.js',
+  'scripts/flash-tests.js',
   'scripts/homework-tests.js',
   'scripts/notify-tests.js',
   'scripts/reminder-tests.js',

@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { cookies } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/auth';
 import { adminScope, canManageSubject } from '@/lib/access';
@@ -115,12 +114,10 @@ export default async function AdminExamPage({ params, searchParams }) {
 
   const totalPoints = exam.questions.reduce((sum, question) => sum + question.points, 0);
 
-  const cookieFlash = (await cookies()).get('exam_import_flash')?.value || '';
-  const importFlash = query?.ok || (cookieFlash ? decodeURIComponent(cookieFlash) : '');
 
   return (
     <>
-      {importFlash ? <p className="form-ok">{importFlash}</p> : null}
+      {query?.ok ? <p className="form-ok">{query.ok}</p> : null}
       {query?.err ? <p className="form-err">{query.err}</p> : null}
 
       <div className="admin-head">
