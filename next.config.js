@@ -14,6 +14,9 @@ const nextConfig = {
   // رؤوس أمان لكل الصفحات
   async headers() {
     const dev = process.env.NODE_ENV === 'development';
+    // الموقع على https فعلًا؟ (BASE_URL هو اللي بيقول) — عليه بيتحدد HSTS
+    // وupgrade-insecure-requests مع بعض.
+    const httpsSite = !dev && String(process.env.BASE_URL || '').startsWith('https://');
     const csp = [
       "default-src 'self'",
       "img-src 'self' data: blob:",
@@ -27,12 +30,12 @@ const nextConfig = {
       "base-uri 'self'",
       "form-action 'self'",
       "frame-ancestors 'none'",
-      // في الإنتاج بس: أي طلب http يتحول https قبل ما يوصل
-      ...(dev ? [] : ["upgrade-insecure-requests"]),
+      // upgrade-insecure-requests بيتبعت بس لما الموقع فعلًا على https.
+      // لو اتبعت على بورت http خام (زي http://IP:25569)، المتصفح بيحوّل
+      // كل CSS والخطوط والصور لـ https فالطلب بيفشل (ERR_SSL_PROTOCOL_ERROR)
+      // والصفحة تطلع من غير ستايل خالص.
+      ...(httpsSite ? ["upgrade-insecure-requests"] : []),
     ].join('; ');
-
-    // HSTS بيتفعّل لما الموقع شغال على https فعلًا، مش في التطوير
-    const httpsSite = !dev && String(process.env.BASE_URL || '').startsWith('https://');
 
     return [
       {

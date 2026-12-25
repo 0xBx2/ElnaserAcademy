@@ -127,9 +127,23 @@ function newestSourceMtime(dirPath) {
   return newest;
 }
 
+const BUILD_ENV_FILE = path.join(ROOT, '.next', '.build-env');
+
+/** بصمة إعدادات بتتحرق في البناء (BASE_URL بيحدد CSP/HSTS وقت البناء). */
+function buildFingerprint() {
+  return String(process.env.BASE_URL || '');
+}
+
 function needsBuild() {
   if (!fs.existsSync(BUILD_ID)) {
     return { build: true, reason: 'no build yet (.next/BUILD_ID is missing)' };
+  }
+
+  // BASE_URL وقت البناء بيدخل في رؤوس الأمان (CSP/HSTS)، فلو اتغيّر لازم بناء جديد
+  const stampPath = BUILD_ENV_FILE;
+  const stamped = fs.existsSync(stampPath) ? fs.readFileSync(stampPath, 'utf8').trim() : '';
+  if (stamped !== buildFingerprint()) {
+    return { build: true, reason: `BASE_URL changed since the last build (${stamped || 'unset'} -> ${buildFingerprint() || 'unset'})` };
   }
 
   const builtAt = fs.statSync(BUILD_ID).mtimeMs;
@@ -197,6 +211,8 @@ function main() {
   if (decision.build) {
     log(`step 2/3: next build required (${decision.reason}) - this takes a minute or two`);
     run(process.execPath, [NEXT_BIN, 'build'], 'step 2/3: next build');
+    // بصمة الإعدادات اللي اتحرقت في البناء — لو اتغيّرت، التشغيل الجاي بيبني تاني
+    try { fs.writeFileSync(BUILD_ENV_FILE, buildFingerprint()); } catch {}
     log('Build finished.');
   } else {
     log(`step 2/3: reusing the existing build (${decision.reason})`);
