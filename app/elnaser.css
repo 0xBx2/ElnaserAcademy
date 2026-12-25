@@ -632,3 +632,29 @@ a.lesson-row:hover { background: var(--paper-2); }
   color: var(--accent);
 }
 .confirm-card { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; }
+
+/* ---------- الاشتراك ---------- */
+.en-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.en-plan {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.en-plan-tag { font-family: var(--font-mono-stack); font-size: 11px; letter-spacing: 0.14em; color: var(--gold); }
+.en-plan h3 { margin: 0; font-family: var(--font-head-stack); font-weight: 800; font-size: 20px; color: var(--ink); }
+.en-plan p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--muted); }
+.en-plan-foot { margin-top: auto; padding-top: 14px; }
+.en-sub-h { margin: 34px 0 12px; font-family: var(--font-head-stack); font-weight: 700; font-size: 17px; color: var(--ink); }
+.en-subrow { align-items: center; }
+.en-subform { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.en-teacher-picks { display: flex; gap: 10px; flex-wrap: wrap; }
+.en-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.en-pick input { accent-color: var(--accent); }
+.en-status { font-size: 12px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 12px; color: var(--muted); white-space: nowrap; }
+.en-status-approved { border-color: var(--ok); color: var(--ok); }
+.en-status-pending { border-color: var(--gold); color: var(--gold); }
+@media (max-width: 860px) { .en-plans { grid-template-columns: 1fr; } }
