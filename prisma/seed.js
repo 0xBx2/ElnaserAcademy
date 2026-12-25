@@ -116,14 +116,14 @@ async function main() {
     { slug: 'english', name: 'English Language', nameEn: 'English', icon: '🔤', color: 'cyan', sortOrder: 2, teacher: { name: 'د. عصام محسن', title: 'English Teacher' } },
     {
       slug: 'sharia',
-      name: 'المواد الشرعية',
+      name: 'العلوم الشرعية',
       nameEn: 'Religious Studies',
       icon: '🕌',
       color: 'gold',
       sortOrder: 3,
       teachers: [
-        { name: 'أ. محمود صالح', title: 'المواد الشرعية' },
-        { name: 'أ. مصطفى المغربي', title: 'المواد الشرعية' },
+        { name: 'أ. محمود صالح', title: 'العلوم الشرعية' },
+        { name: 'أ. مصطفى المغربي', title: 'العلوم الشرعية' },
       ],
     },
   ];
@@ -145,7 +145,7 @@ async function main() {
     });
     subjects[row.slug] = subject;
 
-    // مدرّسو المادة: المادة ممكن يكون لها أكتر من مدرّس (المواد الشرعية ليها اتنين)
+    // مدرّسو المادة: المادة ممكن يكون لها أكتر من مدرّس (العلوم الشرعية ليها اتنين)
     const wanted = row.teachers || (row.teacher ? [row.teacher] : []);
     const existing = await prisma.teacher.findMany({ where: { subjectId: subject.id }, select: { name: true } });
     const existingNames = new Set(existing.map((t) => t.name));
@@ -167,7 +167,7 @@ async function main() {
         { slug: 'arabic', title: 'اللغة العربية — الصف الثاني الثانوي', subtitle: 'نحو وبلاغة وأدب مع شرح مبني على الفهم.', price: 300 },
         { slug: 'math', title: 'الرياضيات — الصف الثاني الثانوي', subtitle: 'جبر وتفاضل وحساب مثلثات خطوة بخطوة.', price: 350 },
         { slug: 'english', title: 'اللغة الإنجليزية — الصف الثاني الثانوي', subtitle: 'قواعد ومفردات وقطع comprehension.', price: 300 },
-        { slug: 'sharia', title: 'المواد الشرعية — الصف الثاني الثانوي', subtitle: 'فقه وتفسير وحديث بأسلوب مبسط.', price: 250 },
+        { slug: 'sharia', title: 'العلوم الشرعية — الصف الثاني الثانوي', subtitle: 'فقه وتفسير وحديث بأسلوب مبسط.', price: 250 },
       ];
 
       for (const [index, row] of DEMO_COURSES.entries()) {

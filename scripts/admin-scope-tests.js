@@ -91,6 +91,29 @@ async function makeAdmin(level, subjectId, phone, name) {
       `url=${page.url()}`
     );
 
+    // طالب من مادة تانية: صفحته 404 لأدمن المادة
+    const outsider = await prisma.user.create({
+      data: {
+        name: `طالب مادة ب ${STAMP}`,
+        phone: `01021${STAMP}`,
+        passwordHash: await bcrypt.hash('student12345', 10),
+        role: 'student',
+        grade: '2',
+        stage: 'general',
+        parentCode: `PB${STAMP}`,
+      },
+    });
+    created.users.push(outsider.id);
+    await prisma.enrollment.create({ data: { userId: outsider.id, courseId: courseB.id } });
+
+    await page.goto(`${BASE}/admin/students/${outsider.id}`, { waitUntil: 'networkidle2' });
+    const outsiderBody = await page.evaluate(() => document.body.innerText);
+    check(
+      'أدمن المادة مابيفتحش صفحة طالب من مادة تانية',
+      !outsiderBody.includes(outsider.name) || /404|مش موجود/.test(outsiderBody),
+      `url=${page.url()}`
+    );
+
     // ── ٢) أدمن المادة مابيوصلش صفحات الأدمن الكامل
     await page.goto(`${BASE}/admin/admins`, { waitUntil: 'networkidle2' });
     check('أدمن المادة مابيوصلش صفحة حسابات الإدارة', !page.url().endsWith('/admin/admins'), page.url());

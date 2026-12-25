@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
+import { adminScope, canManageStudent } from '@/lib/access';
 import { studentAnalytics } from '@/lib/student-analytics';
 import { fmtDate, fmtDateTime, fmtPhone, gradeLabel, num } from '@/lib/format';
 
@@ -10,8 +11,10 @@ function when(date) {
 }
 
 export default async function StudentAnalyticsPage({ params }) {
-  await requireAdmin();
   const { id } = await params;
+  const me = await requireAdmin();
+  const scope = adminScope(me);
+  if (scope.level === 'subject' && !(await canManageStudent(me, id))) notFound();
   const data = await studentAnalytics(id);
   if (!data) notFound();
 

@@ -78,6 +78,7 @@ async function main() {
     await page.type('input[name="phone"]', phone);
     await page.type('input[name="guardianPhone"]', '01098765432');
     await page.type('input[name="password"]', 'student12345');
+    await page.select('select[name="stage"]', course.stage || 'general');
     await page.select('select[name="grade"]', String(course.grade || '2'));
     await Promise.all([
       page.waitForFunction(() => location.pathname === '/dashboard', { timeout: 20000 }),
@@ -192,6 +193,7 @@ async function main() {
         phone: otherPhone,
         role: 'student',
         grade: String(course.grade || '2'),
+        stage: course.stage || 'general',
         passwordHash: await bcrypt.hash('other12345', 10),
         emailVerified: true, // بوابة البريد: الحساب ده بيتختبر على إعادة استخدام الكود مش على البوابة
         parentCode: 'E2E' + Math.floor(1000 + Math.random() * 8999),
