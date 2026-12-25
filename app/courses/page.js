@@ -1,7 +1,7 @@
 import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
-import { activeEnrollments } from '@/lib/access';
+import { activeEnrollments, subscribedSubjectIds } from '@/lib/access';
 import { GRADES, STAGES, gradeLabel, stageLabel } from '@/lib/format';
 import { GradeMark } from '@/components/naser/marks';
 import { EmblemMark } from '@/components/naser/Emblem';
@@ -35,10 +35,18 @@ export default async function CoursesPage({ searchParams }) {
   });
   const activeSubject = subjects.find((subject) => subject.slug === requestedSubject) || null;
 
+  // الطالب بيشوف مواد اشتراكه بس — الأدمن والزائر بيشوفوا الكتالوج
+  let scopedSubjectIds = null;
+  if (user && user.role === 'student') {
+    const subs = await subscribedSubjectIds(user.id);
+    scopedSubjectIds = subs.full ? null : subs.ids;
+  }
+
   const [courses, enrolled] = await Promise.all([
     prisma.course.findMany({
       where: {
         isPublished: true,
+        ...(scopedSubjectIds ? { subjectId: { in: scopedSubjectIds } } : {}),
         ...(activeGrade ? { grade: activeGrade } : {}),
         ...(activeStage ? { stage: activeStage } : {}),
         ...(activeSubject ? { subjectId: activeSubject.id } : {}),
