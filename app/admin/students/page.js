@@ -75,6 +75,9 @@ export default async function AdminStudentsPage({ searchParams }) {
 
   return (
     <>
+      {params?.ok ? <p className="form-ok">{params.ok}</p> : null}
+      {params?.err ? <p className="form-err">{params.err}</p> : null}
+
       <div className="admin-head">
         <div>
           <h1>الطلاب</h1>
