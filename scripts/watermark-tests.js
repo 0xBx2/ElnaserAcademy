@@ -29,13 +29,30 @@ async function login(page, phone, password) {
 }
 
 (async () => {
-  const lesson = await prisma.lesson.findFirst({
-    where: { course: { isPublished: true } },
-    include: { course: { select: { id: true, grade: true, price: true } } },
-  });
-  if (!lesson) throw new Error('مفيش حصة');
-
   const stamp = String(Date.now()).slice(-7);
+  // حصة بفيديو: بيانات السيد مافيهاش حصص بفيديو، فالاختبار بيعمل حصته في كورس منشور
+  let lesson = await prisma.lesson.findFirst({
+    where: { course: { isPublished: true }, videoUrl: { not: null } },
+    include: { course: { select: { id: true, grade: true, stage: true, price: true } } },
+  });
+  let createdLesson = null;
+  if (!lesson) {
+    const course = await prisma.course.findFirst({
+      where: { isPublished: true },
+      select: { id: true, grade: true, stage: true, price: true },
+    });
+    if (!course) throw new Error('مفيش كورس منشور');
+    createdLesson = await prisma.lesson.create({
+      data: {
+        courseId: course.id,
+        title: `حصة علامة مائية ${stamp}`,
+        videoUrl: 'https://example.com/watermark-sample.mp4',
+        maxOpens: 3,
+        sortOrder: 900,
+      },
+    });
+    lesson = { ...createdLesson, course };
+  }
   const phone = `0159${stamp}`;
   const student = await prisma.user.create({
     data: {
@@ -44,6 +61,11 @@ async function login(page, phone, password) {
       passwordHash: await bcrypt.hash('student12345', 10),
       role: 'student',
       grade: lesson.course.grade || '2',
+      stage: lesson.course.stage || null,
+      // بوابة البريد: الحساب لازم يكون متأكد عشان المحتوى يفتح
+      emailVerified: true,
+      verifyMethod: 'admin',
+      verifiedAt: new Date(),
       parentCode: `WM${phone.slice(-6)}`,
     },
   });
@@ -74,7 +96,7 @@ async function login(page, phone, password) {
     const blocked = await page.evaluate(() => document.body.innerText.includes('وصلت للحد الأقصى'));
     check('بعد الحد الأقصى الفيديو بيتقفل', blocked);
     view = await prisma.lessonView.findUnique({ where: { userId_lessonId: { userId: student.id, lessonId: lesson.id } } });
-    check('الفتحات مبتزيدش بعد الحد', view.opens === lesson.maxOpens, String(view.opens));
+    check('الفتحات مبتزيدش بعد الحد', view?.opens === lesson.maxOpens, String(view?.opens));
 
     // جهاز تاني (متصفح منفصل): الدخول الجديد يبطل الجلسة القديمة
     const otherContext = await browser.createBrowserContext();
@@ -88,6 +110,7 @@ async function login(page, phone, password) {
     await prisma.lessonView.deleteMany({ where: { userId: student.id } });
     await prisma.enrollment.deleteMany({ where: { userId: student.id } });
     await prisma.user.delete({ where: { id: student.id } }).catch(() => {});
+    if (createdLesson) await prisma.lesson.delete({ where: { id: createdLesson.id } }).catch(() => {});
     await prisma.$disconnect();
   }
   console.log(`\n${pass} ناجح / ${fail} فاشل`);
