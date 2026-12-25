@@ -234,7 +234,7 @@ async function main() {
     await reusePage.type('input[name="password"]', 'other12345');
     await Promise.all([
       reusePage.waitForFunction(() => location.pathname === '/dashboard', { timeout: 20000 }),
-      reusePage.click('.auth-card form button[type="submit"]'),
+      reusePage.click(':is(.en-auth-card, .auth-card) form button[type="submit"]'),
     ]);
     await reusePage.goto(`${BASE}/redeem`, { waitUntil: 'networkidle2' });
     await reusePage.type('input[name="code"]', code);
@@ -307,7 +307,7 @@ async function main() {
     await adminPage.type('input[name="password"]', process.env.E2E_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '');
     await Promise.all([
       adminPage.waitForFunction(() => location.pathname === '/admin', { timeout: 20000 }),
-      adminPage.click('.auth-card form button[type="submit"]'),
+      adminPage.click(':is(.en-auth-card, .auth-card) form button[type="submit"]'),
     ]);
     check('دخول لوحة التحكم', adminPage.url().endsWith('/admin'));
     await adminPage.screenshot({ path: path.join(SHOTS, '07-admin.png'), fullPage: true });

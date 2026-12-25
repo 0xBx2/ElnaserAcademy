@@ -26,7 +26,7 @@ async function login(page, phone, password) {
   await page.type('input[name="password"]', password);
   await Promise.all([
     page.waitForFunction(() => !location.pathname.startsWith('/login'), { timeout: 20000 }),
-    page.click('.auth-card form button[type="submit"]'),
+    page.click(':is(.en-auth-card, .auth-card) form button[type="submit"]'),
   ]);
 }
 
@@ -44,8 +44,19 @@ async function login(page, phone, password) {
       data: { name: `طالب صف ${grade}`, phone, passwordHash: hash, role: 'student', grade, parentCode: `PG${phone.slice(-6)}${grade}` },
     });
 
+  // الكتالوج بقى بيعرض مواد الطالب المشترك فيها بس — فبنشترك للطالب في مادة الدرس
+  const subscribeTo = async (user, courseId) => {
+    const row = await prisma.course.findUnique({ where: { id: courseId }, select: { subjectId: true } });
+    if (!row?.subjectId) return;
+    await prisma.subjectSubscription.create({
+      data: { userId: user.id, subjectId: row.subjectId, plan: 'subject', status: 'approved', stage: user.stage || null, grade: user.grade || null },
+    });
+  };
+
   const same = await mk(phoneSame, course.grade);
   const other = await mk(phoneOther, otherGrade);
+  await subscribeTo(same, course.id);
+  await subscribeTo(other, course.id);
 
   const stageCourses = [];
   const stageUsers = [];
@@ -72,11 +83,12 @@ async function login(page, phone, password) {
 
 
     // ── المرحلة: أزهر مقابل عام، نفس الصف
+    const anySubject = await prisma.subject.findFirst({ where: { isPublished: true }, select: { id: true } });
     const courseGeneral = await prisma.course.create({
-      data: { title: `كورس عام ${stamp}`, grade: '2', stage: 'general', isPublished: true },
+      data: { title: `كورس عام ${stamp}`, grade: '2', stage: 'general', isPublished: true, subjectId: anySubject?.id || null },
     });
     const courseAzhar = await prisma.course.create({
-      data: { title: `كورس أزهر ${stamp}`, grade: '2', stage: 'azhar', isPublished: true },
+      data: { title: `كورس أزهر ${stamp}`, grade: '2', stage: 'azhar', isPublished: true, subjectId: anySubject?.id || null },
     });
     stageCourses.push(courseGeneral.id, courseAzhar.id);
 
@@ -87,6 +99,9 @@ async function login(page, phone, password) {
       data: { name: 'طالب عام', phone: `0139${stamp}`, passwordHash: hash, role: 'student', grade: '2', stage: 'general', parentCode: `PGN${stamp}` },
     });
     stageUsers.push(azharStudent.id, generalStudent.id);
+    // كل طالب مشترك في مادة كورس مرحلته، عشان الكتالوج يبقى فيه اللي بيشوفه
+    await subscribeTo(azharStudent, courseAzhar.id);
+    await subscribeTo(generalStudent, courseGeneral.id);
 
     await login(page, `0129${stamp}`, 'student12345');
     await page.goto(`${BASE}/courses`, { waitUntil: 'networkidle2' });

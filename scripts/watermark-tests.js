@@ -24,7 +24,7 @@ async function login(page, phone, password) {
   await page.type('input[name="password"]', password);
   await Promise.all([
     page.waitForFunction(() => !location.pathname.startsWith('/login'), { timeout: 20000 }),
-    page.click('.auth-card form button[type="submit"]'),
+    page.click(':is(.en-auth-card, .auth-card) form button[type="submit"]'),
   ]);
 }
 

@@ -31,7 +31,7 @@ const COUNT = Number(process.env.SHEET_COUNT || 12);
   await page.type('input[name="password"]', process.env.E2E_ADMIN_PASSWORD || 'admin12345');
   await Promise.all([
     page.waitForFunction(() => !location.pathname.startsWith('/login'), { timeout: 20000 }),
-    page.click('.auth-card form button[type="submit"]'),
+    page.click(':is(.en-auth-card, .auth-card) form button[type="submit"]'),
   ]);
 
   await page.goto(`${BASE}/admin/codes`, { waitUntil: 'networkidle2' });

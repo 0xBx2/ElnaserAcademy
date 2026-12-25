@@ -74,7 +74,7 @@ async function main() {
       await page.type('input[name="password"]', 'shots12345');
       await Promise.all([
         page.waitForFunction(() => location.pathname === '/dashboard', { timeout: 20000 }),
-        page.click('.auth-card form button[type="submit"]'),
+        page.click(':is(.en-auth-card, .auth-card) form button[type="submit"]'),
       ]);
     }
 

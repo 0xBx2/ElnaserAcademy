@@ -60,7 +60,7 @@ async function text(page, url) {
     await page.type('input[name="password"]', 'student12345');
     await Promise.all([
       page.waitForFunction(() => !location.pathname.startsWith('/login'), { timeout: 20000 }),
-      page.click('.auth-card form button[type="submit"]'),
+      page.click(':is(.en-auth-card, .auth-card) form button[type="submit"]'),
     ]);
     await page.waitForFunction(() => location.pathname === '/choose-year', { timeout: 20000 }).catch(() => {});
     check('الطالب القديم بيتوقف على اختيار الصف', new URL(page.url()).pathname === '/choose-year', page.url());
