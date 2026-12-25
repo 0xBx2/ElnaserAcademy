@@ -164,13 +164,15 @@ export default async function CoursePage({ params }) {
                         {[
                           lesson.duration ? fmtMinutes(lesson.duration) : null,
                           notes ? `${notes} مذكرة` : null,
-                          lesson.isFree ? 'حصة مفتوح' : null,
+                          lesson.isFree ? 'معاينة مجانية' : null,
                         ]
                           .filter(Boolean)
                           .join(' · ') || 'حصة فيديو'}
                       </span>
                     </span>
-                    {!unlocked ? (
+                    {lesson.isFree && !access.allowed ? (
+                      <span className="chip chip-ember">معاينة مجانية</span>
+                    ) : !unlocked ? (
                       <span className="chip">
                         <Lock /> مقفول
                       </span>
