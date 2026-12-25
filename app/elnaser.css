@@ -586,3 +586,49 @@ a.lesson-row:hover { background: var(--paper-2); }
 .site-head .account-chip .account-role { color: var(--muted); }
 [data-theme='dark'] .admin-side .side-link.is-active { color: var(--accent); }
 .link-arrow { color: var(--accent); }
+
+/* ---------- ورقة الامتحان: نفس لغة السجل ---------- */
+.exam-bar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.exam-bar .count, .exam-bar b { font-family: var(--font-head-stack); color: var(--ink); }
+.q-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: none;
+}
+.q-head { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.q-num {
+  font-family: var(--font-mono-stack);
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+.q-text { font-family: var(--font-head-stack); font-weight: 700; color: var(--ink); line-height: 1.9; }
+.q-points { color: var(--muted); font-size: 12px; }
+.opts .opt, .opts label {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+.opts .opt:hover, .opts label:hover { border-color: var(--accent); }
+.opt-key {
+  font-family: var(--font-mono-stack);
+  color: var(--accent);
+  border-inline-end: 1px solid var(--line);
+}
+.exam-nav-chips a, .exam-nav-chips button {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-mono-stack);
+}
+.exam-nav-chips a.is-active, .exam-nav-chips button.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.confirm-card { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; }

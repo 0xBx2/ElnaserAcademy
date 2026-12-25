@@ -86,6 +86,8 @@ model User {
   wallet      WalletEntry[]
   topups      TopupRequest[]
   purchases   LessonPurchase[]
+  subjectSubscriptions SubjectSubscription[]
+
 }
 
 // حركة في محفظة الطالب: كل credit/debit سطر لوحده (مفيش رقم واحد بيتعدّل)
@@ -195,8 +197,9 @@ model Subject {
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
 
-  teachers Teacher[]
-  courses  Course[]
+  teachers      Teacher[]
+  courses       Course[]
+  subscriptions SubjectSubscription[]
   admins   User[]  @relation("SubjectAdmins")
 
   @@index([sortOrder])
@@ -218,7 +221,8 @@ model Teacher {
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
 
-  courses Course[]
+  courses       Course[]
+  subscriptions SubscriptionTeacher[]
 
   @@index([subjectId, sortOrder])
 }
@@ -604,4 +608,39 @@ model StudyPlanItem {
   createdAt       DateTime  @default(now())
 
   @@index([userId, planDate])
+}
+
+/// اشتراك الطالب في مادة، بمدرّس أو أكتر، وبيبدأ pending لحد ما الأدمن يوافق.
+model SubjectSubscription {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subjectId String
+  subject   Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  stage     String? // أزهر | عام
+  grade     String? // 1 | 2 | 3
+  status    String    @default("pending") // pending | approved | rejected | canceled
+  price     Int       @default(0)
+  note      String?
+  decidedBy String?
+  decidedAt DateTime?
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  teachers SubscriptionTeacher[]
+
+  @@index([userId, status])
+  @@index([subjectId, status])
+}
+
+/// المدرّسون المختارون جوه الاشتراك (مادة واحدة ممكن يكون ليها أكتر من مدرّس).
+model SubscriptionTeacher {
+  id             String              @id @default(cuid())
+  subscriptionId String
+  subscription   SubjectSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  teacherId      String
+  teacher        Teacher             @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, teacherId])
+  @@index([teacherId])
 }
