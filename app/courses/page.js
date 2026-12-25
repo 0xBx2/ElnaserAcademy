@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { GRADES, STAGES, gradeLabel, stageLabel } from '@/lib/format';
-import { EmptyCoursesArt, GradeMark } from '@/components/chem/Illustrations';
+import { GradeMark } from '@/components/naser/marks';
+import { EmblemMark } from '@/components/naser/Emblem';
 import { Grid } from '@/components/icons';
 import { scopeStage, scopeTrack } from '@/lib/grade-scope';
 import { TERMS } from '@/lib/labels';
@@ -118,7 +119,7 @@ export default async function CoursesPage({ searchParams }) {
             </div>
           ) : (
             <div className="empty">
-              <EmptyCoursesArt />
+              <EmblemMark className="mark-naser art" />
               <p>
                 {activeSubject && activeGrade
                   ? 'مفيش دروس منشورة للمادة والصف دول لحد الآن.'

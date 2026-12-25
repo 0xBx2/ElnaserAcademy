@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { safeNext } from '@/lib/auth';
 import { TwoFactorForm } from '@/components/auth/TwoFactorForm';
+import { EmblemMark } from '@/components/naser/Emblem';
 
 export const metadata = { title: 'كود التحقق', robots: { index: false, follow: false } };
 
@@ -13,26 +14,19 @@ export default async function TwoFactorPage({ searchParams }) {
   if (!jar.get('elshehab_2fa')?.value) redirect('/login');
 
   return (
-    <div className="auth-shell">
-      <aside className="auth-aside">
-        <div>
-          <span className="eyebrow">خطوة زيادة للأمان</span>
-          <h2>الحساب ده محمي بكود.</h2>
-          <p>بعد كلمة السر، بنطلب الكود اللي في تطبيق المصادقة على موبايلك. الكود بيتغير كل 30 ثانية.</p>
-          <div className="auth-points">
-            <div className="auth-point">الكود من تطبيق زي Google Authenticator أو Authy.</div>
-            <div className="auth-point">معاك أكواد استرداد؟ اكتب واحد منهم مكان الكود.</div>
-            <div className="auth-point">كل كود بيتستخدم مرة واحدة بس.</div>
-          </div>
-        </div>
-      </aside>
+    <div className="en-auth">
+      <div className="en-auth-inner">
+        <EmblemMark className="en-auth-mark" />
+        <h1>كود التحقق</h1>
+        <p className="en-auth-sub">افتح تطبيق المصادقة واكتب الكود اللي ظاهر دلوقتي.</p>
 
-      <div className="auth-form-wrap">
-        <div className="auth-card">
-          <h1>كود التحقق</h1>
-          <p>افتح تطبيق المصادقة واكتب الكود اللي ظاهر دلوقتي.</p>
+        <div className="en-auth-card">
           <TwoFactorForm next={next} />
         </div>
+
+        <p className="en-auth-note">
+          الكود من تطبيق زي Google Authenticator أو Authy، وبيتغير كل 30 ثانية. معاك أكواد استرداد؟ اكتب واحد منهم مكان الكود.
+        </p>
       </div>
     </div>
   );

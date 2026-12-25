@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db';
 import { fmtMinutes, gradeShort, money, num } from '@/lib/format';
 import { BookOpen, Clipboard, Clock, Lock, Play, Unlock } from './icons';
-import { GradeMark } from '@/components/chem/Illustrations';
+import { GradeMark } from '@/components/naser/marks';
 
 const ACCENTS = ['blue', 'cyan', 'gold', 'violet'];
 

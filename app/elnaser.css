@@ -486,3 +486,103 @@ a.lesson-row:hover { background: var(--paper-2); }
 
 /* بند الاقتباس غامق في الثيمين، فالذهبي بتاعه لازم يبقى الفاتح */
 [data-theme='light'] .en-quote cite { color: #D9B166; }
+
+/* ---------- عن الأكاديمية ---------- */
+.en-statement { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: start; }
+.en-statement-mark { height: 54px; width: auto; }
+.en-statement p {
+  margin: 0;
+  font-family: var(--font-head-stack);
+  font-weight: 700;
+  font-size: clamp(19px, 2.4vw, 26px);
+  line-height: 1.75;
+  color: var(--ink);
+  max-width: 46ch;
+}
+.en-faq { border-top: 1px solid var(--line-strong); }
+.en-faq details { border-bottom: 1px solid var(--line); }
+.en-faq summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 18px 4px;
+  font-family: var(--font-head-stack);
+  font-weight: 700;
+  font-size: 16.5px;
+  color: var(--ink);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.en-faq summary::-webkit-details-marker { display: none; }
+.en-faq summary::after { content: '+'; color: var(--accent); font-family: var(--font-mono-stack); }
+.en-faq details[open] summary::after { content: '−'; }
+.en-faq details p { margin: 0 4px 18px; font-size: 14.5px; line-height: 1.95; color: var(--muted); max-width: 70ch; }
+
+/* ---------- تواصل ---------- */
+.en-contact { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: start; }
+.en-contact-val { font-family: var(--font-mono-stack); font-size: 13px; color: var(--ink-2); direction: ltr; }
+.en-contact-note { margin: 26px 0 0; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.en-contact-mark { height: 26px; width: auto; }
+@media (max-width: 860px) {
+  .en-contact { grid-template-columns: 1fr; gap: 40px; }
+  .en-statement { grid-template-columns: 1fr; gap: 18px; }
+}
+
+/* ============================================================
+   لوحات الطالب والأدمن: نفس اللغة — خطوط رفيعة، أرقام بخط العناوين،
+   مفيش ظلال ولا كروت طايرة.
+   ============================================================ */
+.panel, .card, .stat-card, .my-course, .redeem-box, .report-grid, .side-card {
+  box-shadow: none;
+}
+.panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.panel-head { border-bottom: 1px solid var(--line); padding: 16px 20px; }
+.panel-head h2, .panel-head h3, .side-title {
+  font-family: var(--font-head-stack);
+  font-weight: 700;
+  color: var(--ink);
+}
+.panel-body { padding: 18px 20px; }
+
+.stat-cards { gap: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.stat-card {
+  border: 0;
+  border-inline-start: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 20px 18px;
+}
+.stat-card:first-child { border-inline-start: 0; }
+.stat-card b, .stat-card .v {
+  font-family: var(--font-head-stack);
+  font-weight: 800;
+  color: var(--ink);
+}
+.stat-card span, .stat-card .k { color: var(--muted); font-size: 12.5px; }
+
+.my-course { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); }
+.my-course-title { font-family: var(--font-head-stack); font-weight: 700; }
+.my-course:hover { border-color: var(--accent); }
+
+.report-row, .result-row, .fact {
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px;
+}
+.fact b, .fact .v { font-family: var(--font-mono-stack); font-size: 13px; color: var(--ink); }
+.fact span, .fact .k { color: var(--muted); }
+
+.admin-head { border-bottom: 1px solid var(--line); background: var(--paper); }
+.admin-head h1 { font-family: var(--font-head-stack); font-weight: 800; color: var(--ink); }
+.admin-side { background: var(--paper-2); border-inline-end: 1px solid var(--line); }
+.admin-side .side-link { border-radius: var(--radius-xs); color: var(--ink-2); }
+.admin-side .side-link:hover { background: var(--card); color: var(--accent); }
+.admin-side .side-link.is-active { background: var(--accent-soft); color: var(--accent-deep); }
+.progress { background: var(--paper-2); border-radius: 999px; }
+.progress span { background: var(--accent); border-radius: 999px; }
+
+/* تصحيح تباين: نص الحساب في الهيدر، وعناصر الأكسنت */
+.site-head .account-chip { border-color: var(--line-strong); }
+.site-head .account-chip .account-name { color: var(--en-head-fg); }
+.site-head .account-chip .account-role { color: var(--muted); }
+[data-theme='dark'] .admin-side .side-link.is-active { color: var(--accent); }
+.link-arrow { color: var(--accent); }

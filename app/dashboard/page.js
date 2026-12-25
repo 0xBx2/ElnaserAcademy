@@ -1,6 +1,6 @@
 import { requireUser } from '@/lib/auth';
 import { ensureExpiryReminders, ensureHomeworkReminders } from '@/lib/reminders';
-import { EmptyCoursesArt } from '@/components/chem/Illustrations';
+import { EmblemMark } from '@/components/naser/Emblem';
 import { prisma } from '@/lib/db';
 import { activeEnrollments } from '@/lib/access';
 import { scopeGrade } from '@/lib/grade-scope';
@@ -123,7 +123,7 @@ export default async function DashboardPage() {
               ) : (
                 <div className="panel-body">
                   <div className="empty">
-                    <EmptyCoursesArt />
+                    <EmblemMark className="mark-naser art" />
                     <p style={{ marginBottom: 14 }}>مفيش درس مفتوح لسه.</p>
                     <a className="btn btn-primary btn-sm" href="/courses">
                       تصفح الدروس

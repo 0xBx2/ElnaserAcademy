@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { chooseYearAction } from '@/lib/actions/year';
-import { GradeMark } from '@/components/chem/Illustrations';
+import { GradeMark } from '@/components/naser/marks';
 
 /** خطوة إجبارية صغيرة: اختيار الصف. */
 export default function ChooseYearForm({ grades, stages = [] }) {
