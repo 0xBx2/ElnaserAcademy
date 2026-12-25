@@ -2,6 +2,7 @@ import localFont from 'next/font/local';
 import './theme.css';
 import './globals.css';
 import './sheet.css';
+import './elnaser.css';
 import { getSettings } from '@/lib/settings';
 import { getCurrentUser } from '@/lib/auth';
 import { unreadCount } from '@/lib/notify';

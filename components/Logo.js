@@ -1,6 +1,9 @@
+import { EmblemMark } from './naser/Emblem';
+
 // شعار المنصة — نسختين فيكتور، والاختيار من الإعدادات (logoMark):
 //   spark     = نجمة/شهاب (الاسم)
 //   monogram  = حروف MS
+//   naser     = علامة الناصر (الطاقية والكتاب) — الافتراضي
 // الاتنين بيرثوا لون الثيم (var(--gold) / currentColor).
 
 export function SparkMark({ className = 'mark', ...rest }) {
@@ -45,13 +48,15 @@ export function MonogramMark({ className = 'mark', ...rest }) {
   );
 }
 
-export function Mark({ variant = 'spark', ...props }) {
-  return variant === 'monogram' ? <MonogramMark {...props} /> : <SparkMark {...props} />;
+export function Mark({ variant = 'naser', ...props }) {
+  if (variant === 'spark') return <SparkMark {...props} />;
+  if (variant === 'monogram') return <MonogramMark {...props} />;
+  return <EmblemMark className={`${props.className || 'mark'} mark-naser`} />;
 }
 
 /** الهيدر: العلامة وبجانبها اسم المنصة — من غير أي سطر تحت العلامة. */
 export function Brand({ settings, className = 'brand' }) {
-  const variant = settings.logoMark === 'monogram' ? 'monogram' : 'spark';
+  const variant = ['spark', 'monogram'].includes(settings.logoMark) ? settings.logoMark : 'naser';
   return (
     <a className={className} href="/" aria-label={settings.siteName}>
       <Mark variant={variant} />

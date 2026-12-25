@@ -45,6 +45,7 @@ export default async function AdminSettingsPage({ searchParams }) {
               <label className="field">
                 <span className="label">العلامة في الهيدر</span>
                 <select className="select" name="logoMark" defaultValue={settings.logoMark}>
+                  <option value="naser">علامة الناصر (طاقية وكتاب)</option>
                   <option value="spark">نجمة / شهاب</option>
                   <option value="monogram">حروف MS</option>
                 </select>

@@ -1,0 +1,354 @@
+/* ============================================================
+   هوية أكاديمية الناصر — طبقة تصميم مستقلة عن globals.css.
+   كل ألوان الهوية في المتغيّرات اللي تحت، ومفيش لون مكتوب
+   جوّه أي مكوّن. عشان تغيّر لون المنصة، تعدّل هنا وبس.
+   ============================================================ */
+
+/* ---------- الفاتح (الأساس) ---------- */
+:root {
+  color-scheme: light;
+
+  --en-logo-main: #4A2BA6;
+  --en-logo-accent: #2E1A6B;
+
+  --paper: #FAF6EE;
+  --paper-2: #F2EADB;
+  --card: #FFFFFF;
+  --field: #FFFFFF;
+
+  --ink: #17111F;
+  --ink-2: #332A3F;
+  --muted: #6B6078;
+  --line: #E5DBC9;
+  --line-strong: #CFC0A6;
+
+  --base: #17111F;
+  --base-2: #1E1729;
+  --base-3: #291F36;
+  --on-dark: #F8F3E9;
+
+  --accent: #5B2FD1;
+  --accent-deep: #40209B;
+  --accent-btn: #532BC4;
+  --accent-btn-hover: #46249E;
+  --accent-soft: #EFE8FD;
+
+  --gold: #A97C2F;
+  --gold-deep: #7E5A16;
+  --gold-soft: #F7EFDD;
+  --gold-ink: #67480F;
+
+  --radius: 12px;
+  --radius-sm: 9px;
+  --radius-xs: 6px;
+  --shadow-sm: 0 1px 0 rgba(23, 17, 31, 0.05);
+  --shadow: 0 2px 0 rgba(23, 17, 31, 0.05);
+  --shadow-lg: 0 24px 60px -44px rgba(23, 17, 31, 0.55);
+
+  /* سطح الهيدر */
+  --en-head-bg: var(--paper);
+  --en-head-fg: var(--ink);
+  --en-head-line: var(--line);
+}
+
+/* ---------- الغامق ---------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --en-logo-main: #9B7CFF;
+  --en-logo-accent: #6A45D8;
+
+  --paper: #0B0812;
+  --paper-2: #120D1C;
+  --card: #150F21;
+  --field: #100B19;
+
+  --ink: #F4EFFB;
+  --ink-2: #D6CEE6;
+  --muted: #A197B4;
+  --line: #251C34;
+  --line-strong: #362948;
+
+  --base: #08050E;
+  --base-2: #0D0916;
+  --base-3: #140E1F;
+  --on-dark: #F4EFFB;
+
+  --accent: #9B7CFF;
+  --accent-deep: #6A45D8;
+  --accent-btn: #7C58F2;
+  --accent-btn-hover: #8C6BFF;
+  --accent-soft: #1B1330;
+
+  --gold: #D9B166;
+  --gold-deep: #B08A3C;
+  --gold-soft: #1E1710;
+  --gold-ink: #E3C784;
+
+  --en-head-bg: var(--paper);
+  --en-head-fg: var(--ink);
+  --en-head-line: var(--line);
+}
+
+/* ---------- الهيدر والفوتر: بيقلبوا مع الثيم ---------- */
+.site-head {
+  background: var(--en-head-bg);
+  border-bottom: 1px solid var(--en-head-line);
+  color: var(--en-head-fg);
+}
+.site-head .brand-ar { color: var(--en-head-fg); }
+.site-head .site-nav a { color: var(--ink-2); }
+.site-head .site-nav a:hover { color: var(--accent); }
+.site-head .theme-toggle { border-color: var(--line-strong); background: transparent; color: var(--en-head-fg); }
+.site-head .theme-toggle:hover { background: var(--paper-2); }
+.site-head .menu-btn { color: var(--en-head-fg); border-color: var(--line-strong); }
+.site-head .btn-ghost { --btn-fg: var(--en-head-fg); --btn-border: var(--line-strong); }
+.site-head .btn-quiet { color: var(--ink-2); }
+.site-head .account-chip { border-color: var(--line); }
+.site-foot .brand .mark-naser,
+.site-head .brand .mark-naser { height: 30px; width: auto; }
+.site-foot .brand .mark-naser { height: 34px; }
+
+/* ============================================================
+   الصفحة الرئيسية
+   ============================================================ */
+
+.en-wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+
+/* ---------- الواجهة ---------- */
+.en-mast {
+  position: relative;
+  overflow: hidden;
+  padding-block: 78px 64px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.en-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--accent);
+  opacity: 0.07;
+  pointer-events: none;
+}
+.en-mast .en-wrap { position: relative; text-align: center; }
+.en-emblem { height: 84px; width: auto; margin: 0 auto 26px; display: block; }
+.en-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-body-stack);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.en-kicker::before,
+.en-kicker::after { content: ''; width: 34px; height: 1px; background: var(--line-strong); }
+.en-display {
+  font-family: var(--font-head-stack);
+  font-weight: 800;
+  font-size: clamp(30px, 4.4vw, 54px);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 18px auto 0;
+  max-width: 20ch;
+}
+.en-display em { font-style: normal; color: var(--accent); display: block; }
+.en-lead {
+  margin: 20px auto 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.95;
+  color: var(--ink-2);
+}
+.en-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
+.en-stats {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+  margin: 44px auto 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  max-width: 720px;
+}
+.en-stats li {
+  flex: 1 1 0;
+  min-width: 150px;
+  padding: 20px 14px 0;
+  border-inline-start: 1px solid var(--line);
+  text-align: center;
+}
+.en-stats li:first-child { border-inline-start: 0; }
+.en-stats b {
+  display: block;
+  font-family: var(--font-head-stack);
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--ink);
+}
+.en-stats span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- عناوين الأقسام ---------- */
+.en-sec { padding-block: 66px; border-bottom: 1px solid var(--line); }
+.en-sec-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 20px;
+  align-items: baseline;
+  margin-bottom: 34px;
+}
+.en-sec-head .en-sec-num {
+  font-family: var(--font-mono-stack);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  padding-top: 6px;
+}
+.en-sec-head h2 {
+  font-family: var(--font-head-stack);
+  font-weight: 800;
+  font-size: clamp(22px, 2.6vw, 30px);
+  color: var(--ink);
+  margin: 0;
+}
+.en-sec-head p {
+  grid-column: 2;
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+/* ---------- سجل المواد ---------- */
+.en-register { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.en-register li { border-bottom: 1px solid var(--line); }
+.en-register a {
+  display: grid;
+  grid-template-columns: 52px 1fr auto 26px;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 6px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, padding-inline 0.15s ease;
+}
+.en-register a:hover { background: var(--paper-2); padding-inline: 16px; }
+.en-register .en-rnum {
+  font-family: var(--font-mono-stack);
+  font-size: 13px;
+  color: var(--muted);
+}
+.en-register h3 {
+  margin: 0;
+  font-family: var(--font-head-stack);
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--ink);
+}
+.en-register .en-rsub { margin: 5px 0 0; font-size: 13.5px; color: var(--muted); }
+.en-register .en-rcount {
+  font-size: 12.5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+.en-register .en-rarrow { color: var(--accent); display: grid; place-items: center; }
+
+/* ---------- الخطوات ---------- */
+.en-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line-strong);
+}
+.en-step { padding: 26px 24px 4px 0; border-inline-start: 1px solid var(--line); }
+.en-step:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.en-step .en-stepnum {
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+.en-step h3 {
+  margin: 12px 0 8px;
+  font-family: var(--font-head-stack);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+}
+.en-step p { margin: 0; font-size: 14px; line-height: 1.9; color: var(--muted); }
+
+/* ---------- بند الاقتباس ---------- */
+.en-quote {
+  background: var(--base);
+  color: var(--on-dark);
+  padding-block: 66px;
+  text-align: center;
+}
+.en-quote blockquote {
+  margin: 0 auto;
+  max-width: 22ch;
+  font-family: var(--font-accent-stack);
+  font-size: clamp(24px, 3.4vw, 38px);
+  line-height: 1.7;
+  color: var(--on-dark);
+}
+.en-quote cite {
+  display: block;
+  margin-top: 20px;
+  font-style: normal;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: rgba(248, 243, 233, 0.62);
+}
+
+/* ---------- المدرّسون ---------- */
+.en-teachers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; }
+.en-teacher {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.en-teacher b { font-family: var(--font-head-stack); font-weight: 700; font-size: 16.5px; color: var(--ink); }
+.en-teacher span { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+/* ---------- خاتمة الصفحة ---------- */
+.en-end {
+  background: var(--paper-2);
+  border-top: 1px solid var(--line);
+  padding-block: 62px;
+  text-align: center;
+}
+.en-end h2 {
+  margin: 0 auto;
+  font-family: var(--font-head-stack);
+  font-weight: 800;
+  font-size: clamp(22px, 2.8vw, 32px);
+  color: var(--ink);
+  max-width: 24ch;
+}
+.en-end p { margin: 14px auto 0; max-width: 52ch; font-size: 14.5px; line-height: 1.9; color: var(--muted); }
+.en-end .en-actions { margin-top: 26px; }
+
+@media (max-width: 860px) {
+  .en-steps { grid-template-columns: 1fr; }
+  .en-step { border-inline-start: 0; border-top: 1px solid var(--line); padding-inline: 0; }
+  .en-step:first-child { border-top: 0; }
+  .en-teachers { grid-template-columns: 1fr; }
+  .en-mast { padding-block: 54px 46px; }
+  .en-emblem { height: 64px; }
+  .en-register a { grid-template-columns: 40px 1fr 22px; gap: 12px; }
+  .en-register .en-rcount { display: none; }
+}
+
+/* الرسمة في الحالة الفاضية: علامة الناصر بدل رسمة المعمل */
+.empty .art.mark-naser { width: auto; height: 46px; opacity: 0.55; }

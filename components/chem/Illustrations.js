@@ -1,3 +1,4 @@
+import { EmblemMark } from '@/components/naser/Emblem';
 /**
  * مجموعة رسومات المنصة — كلها SVG بخط واحد (stroke 1.5 للرموز، 1.6 للمشاهد)،
  * وبتاخد لونها من currentColor عشان تشتغل في الثيمين.
@@ -107,25 +108,8 @@ function Art({ children, className = 'art', ...rest }) {
 
 /** مفيش دروس: رف فاضي ودورق */
 export function EmptyCoursesArt(props) {
-  return (
-    <Art {...props}>
-      <path d="M36 108h128M48 108V64h104v44" opacity="0.5" />
-      <path d="M64 108V88h20v20M96 108V88h20v20" opacity="0.35" />
-      <path d="M128 70V52h16v18" opacity="0.35" />
-      <g>
-        <path d="M72 46h16M76 46v7.6l-6.4 11.8a3 3 0 0 0 2.6 4.6h8.6a3 3 0 0 0 2.6-4.6L78 53.6V46" />
-        <path d="M68.6 60.4h12.8" />
-        <circle cx="74" cy="63.6" r="1.1" />
-        <circle cx="78" cy="65.6" r="0.8" />
-      </g>
-      <g opacity="0.6">
-        <path d="M124 34l8 4.6v9.2l-8 4.6-8-4.6v-9.2Z" />
-        <circle cx="124" cy="43.2" r="2.6" />
-      </g>
-      <circle cx="150" cy="62" r="1.4" opacity="0.5" />
-      <circle cx="58" cy="40" r="1" opacity="0.4" />
-    </Art>
-  );
+  // علامة الناصر بدل رسمة المعمل الكيميائي القديمة.
+  return <EmblemMark className="mark-naser art" {...props} />;
 }
 
 /** مفيش حركات في المحفظة: سحّاحة وكوب */
