@@ -42,4 +42,3 @@ backups/
 # تقارير مجدولة
 reports/
 perf-latest.json
-.github/workflows/

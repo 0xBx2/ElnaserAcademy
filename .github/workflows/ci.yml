@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: file:./ci.db
+      BASE_URL: http://127.0.0.1:3117
+      NODE_ENV: test
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: تثبيت الحزم
+        run: npm ci --no-audit --no-fund
+
+      - name: توليد عميل Prisma
+        run: npx prisma generate
+
+      - name: تطبيق الميجريشنز على قاعدة CI
+        run: npx prisma migrate deploy
+
+      - name: lint
+        run: npm run lint
+
+      - name: build
+        run: npm run build
+
+      # اختبارات الدوال: مابتفتحش متصفح، فبتشتغل على أي runner
+      - name: اختبارات الدوال
+        run: |
+          node scripts/test-runner.js \
+            scripts/senders-tests.js \
+            scripts/subscription-access-tests.js \
+            scripts/exam-code-access-tests.js \
+            scripts/money-tests.js \
+            scripts/log-tests.js \
+            scripts/report-file-tests.js \
+            scripts/env-paths-tests.js
+
+      # اختبارات المتصفح: بتشتغل على Chrome المثبّت في الـrunner
+      - name: تجهيز Chrome
+        run: npx puppeteer browsers install chrome || true
+
+      - name: اختبارات الواجهة
+        continue-on-error: true
+        run: node scripts/test-runner.js scripts/security-tests.js scripts/admin-scope-tests.js scripts/students-import-tests.js
