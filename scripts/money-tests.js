@@ -87,11 +87,11 @@ async function main() {
 
     // 6) الطالب مش عنده طريقة يعدّل رصيده: أكشنز المحفظة للطالب مفيش فيها إيداع
     const walletActions = require('fs').readFileSync(require('path').join(__dirname, '..', 'lib', 'actions', 'wallet.js'), 'utf8');
-    const adminOnly = ['approveTopup', 'rejectTopup', 'adminAdjustBalance'].every((name) => {
+    const adminOnly = ['approveTopup', 'rejectTopup', 'adminAdjustBalance', 'refundPurchase'].every((name) => {
       const index = walletActions.indexOf(`export async function ${name}(`);
-      return index !== -1 && walletActions.slice(index, index + 200).includes('requireAdmin()');
+      return index !== -1 && walletActions.slice(index, index + 240).includes('requireSuperAdminAction(');
     });
-    check('الإيداع والتعديل للأدمن بس (requireAdmin في كل أكشن)', adminOnly);
+    check('الإيداع والتعديل والاسترجاع للأدمن الكامل بس (requireSuperAdminAction في كل أكشن)', adminOnly);
   } finally {
     await prisma.walletEntry.deleteMany({ where: { userId: student.id } });
     await prisma.topupRequest.deleteMany({ where: { userId: student.id } });
