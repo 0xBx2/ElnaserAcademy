@@ -86,12 +86,19 @@ async function login(page, identifier, password) {
 
     // 4) كوكي الجلسة: httpOnly + sameSite، والتوكن المخزّن مش هو نفسه
     const cookies = await spage.cookies();
-    const session = cookies.find((c) => c.name === 'elshehab_session');
+    const session = cookies.find((c) => c.name === 'naser_session');
     check('كوكي الجلسة httpOnly', !!session && session.httpOnly === true, JSON.stringify(session || {}));
     check('كوكي الجلسة sameSite=Lax', !!session && String(session.sameSite).toLowerCase() === 'lax', session ? session.sameSite : '');
     const stored = await prisma.session.findFirst({ where: { userId: student.id }, orderBy: { expiresAt: 'desc' } });
     check('التوكن مش مخزّن خام', !!stored && stored.token !== session.value, 'التوكن الخام موجود في القاعدة');
     check('المخزّن هاش sha256 (64 hex)', !!stored && /^[a-f0-9]{64}$/.test(stored.token), stored ? stored.token.slice(0, 10) : '');
+
+    // 4ب) مهلة الانتقال: كوكي الشهاب القديمة لسه بتفتح الجلسة (محدش يتطرد)
+    const legacyRes = await fetch(`${BASE}/dashboard`, {
+      headers: { cookie: `elshehab_session=${session.value}` },
+      redirect: 'manual',
+    });
+    check('كوكي الجلسة القديمة لسه شغالة', legacyRes.status === 200, `status=${legacyRes.status}`);
 
     // 5) حد محاولات الدخول: 10 محاولات غلط على نفس الحساب وبعدها يتقفل
     const limctx = await browser.createBrowserContext();

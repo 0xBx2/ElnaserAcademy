@@ -21,7 +21,11 @@ const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
-const FORMAT = 'elshehab-backup';
+const FORMAT = 'naser-backup';
+// أرشيفات النسخ القديمة (elshehab-backup) بتتقري عادي — توافق للخلف
+const LEGACY_FORMATS = ['elshehab-backup'];
+const NAME = 'naser-backup';
+const LEGACY_NAMES = ['elshehab-backup'];
 const VERSION = 2;
 const SUPPORTED_VERSIONS = [1, 2];
 
@@ -60,6 +64,13 @@ const MODELS = [
   'studyPlanItem',
   'notificationPref',
   'twoFactorTicket',
+  // جداول الاشتراكات والرسائل وبنك الأسئلة — نفس السبب
+  'broadcast',
+  'whatsAppSender',
+  'subjectSubscription',
+  'subscriptionTeacher',
+  'outboundMessage',
+  'bankQuestion',
 ];
 
 const TABLE_NAMES = {
@@ -95,6 +106,12 @@ const TABLE_NAMES = {
   studyPlanItem: 'StudyPlanItem',
   notificationPref: 'NotificationPref',
   twoFactorTicket: 'TwoFactorTicket',
+  broadcast: 'Broadcast',
+  whatsAppSender: 'WhatsAppSender',
+  subjectSubscription: 'SubjectSubscription',
+  subscriptionTeacher: 'SubscriptionTeacher',
+  outboundMessage: 'OutboundMessage',
+  bankQuestion: 'BankQuestion',
 };
 
 // عينة ثابتة للتحقق: أول صف من الجداول المهمة (بمعرّف مرتب) لازم يبقى زي ما هو
@@ -144,7 +161,7 @@ function readBackup(file) {
   const raw = fs.readFileSync(file);
   const text = zlib.gunzipSync(raw).toString('utf8');
   const data = JSON.parse(text);
-  if (data.format !== FORMAT) throw new Error(`مش ملف نسخة احتياطية من المنصة: ${data.format}`);
+  if (data.format !== FORMAT && !LEGACY_FORMATS.includes(data.format)) throw new Error(`مش ملف نسخة احتياطية من المنصة: ${data.format}`);
   if (!SUPPORTED_VERSIONS.includes(data.version)) {
     throw new Error(`نسخة الملف ${data.version} مش مدعومة (المتوقع ${SUPPORTED_VERSIONS.join(' أو ')})`);
   }
@@ -195,7 +212,7 @@ async function exportBackup() {
   payload.checksum = sha256(JSON.stringify({ tables, counts: tableCounts }));
 
   const body = JSON.stringify(payload);
-  const file = path.join(outDir, `elshehab-backup-${stamp()}.json.gz`);
+  const file = path.join(outDir, `${NAME}-${stamp()}.json.gz`);
   fs.writeFileSync(file, zlib.gzipSync(Buffer.from(body, 'utf8'), { level: 9 }));
 
   // التحقق فورًا بعد الكتابة: نقرأ الملف من جديد ونتأكد إنه سليم ومطابق
@@ -206,7 +223,8 @@ async function exportBackup() {
 
   // الاحتفاظ بآخر N نسخ بس
   const keep = Number(arg('keep', 14));
-  const files = fs.readdirSync(outDir).filter((name) => name.startsWith('elshehab-backup-') && name.endsWith('.json.gz')).sort();
+  const prefixes = [NAME, ...LEGACY_NAMES].map((prefix) => `${prefix}-`);
+  const files = fs.readdirSync(outDir).filter((name) => prefixes.some((prefix) => name.startsWith(prefix)) && name.endsWith('.json.gz')).sort();
   const removed = [];
   while (files.length > keep) {
     const old = files.shift();

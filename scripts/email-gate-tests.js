@@ -26,7 +26,7 @@ async function sessionCookie(userId) {
   await prisma.session.create({
     data: { token: crypto.createHash('sha256').update(token).digest('hex'), userId, expiresAt: new Date(Date.now() + 3600 * 1000) },
   });
-  return `elshehab_session=${token}`;
+  return `naser_session=${token}`;
 }
 
 (async () => {

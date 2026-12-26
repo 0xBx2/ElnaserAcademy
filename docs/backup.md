@@ -41,7 +41,7 @@ npm run test:uploads-archive              # دورة أرشيف الرفع عل�
 
 1. رجّع قاعدة البيانات الأول (`backup:restore --yes`) — لأنها اللي فيها أسماء الملفات.
 2. بعدين فك أرشيف الرفع في **نفس** مجلد `UPLOAD_DIR` اللي السيرفر بيقرأ منه
-   (`uploads:extract ... --to /home/container/elnaser-data/uploads --yes`).
+   (`uploads:extract ... --to /home/container/naser-data/uploads --yes`).
 3. اتحقق: `uploads:verify` على الأرشيف قبل الفك، وبعد الفك افتح حصة فيها فيديو من الموقع.
    الاختبار الآلي بيعمل ده بالظبط: بيمسح مجلد الرفع، يرجّعه من الأرشيف، وبعدين يطلب الفيديو
    من `/api/media/video/<id>` ويتأكد إن البايتات هي هي.

@@ -1,6 +1,7 @@
 'use strict';
 
 require('./test-guard.js').assertDisposableTestEnv();
+const paths = require('../lib/paths.cjs');
 
 /**
  * اختبار سياسة تحميل المذكرات لكل مذكرة:
@@ -27,12 +28,12 @@ async function sessionCookie(userId) {
   await prisma.session.create({
     data: { token: crypto.createHash('sha256').update(token).digest('hex'), userId, expiresAt: new Date(Date.now() + 3600 * 1000) },
   });
-  return `elshehab_session=${token}`;
+  return `naser_session=${token}`;
 }
 
 (async () => {
   const created = { students: [], courses: [], files: [] };
-  const uploadsDir = path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, '..', 'elshehab-data', 'uploads'));
+  const uploadsDir = paths.uploadsDir();
   fs.mkdirSync(uploadsDir, { recursive: true });
 
   try {

@@ -36,7 +36,7 @@ function checkEnvironment() {
   if (!dbFile) {
     problems.push('DATABASE_URL مش متظبط، فمش عارف الاختبار هيكتب فين.');
   } else {
-    const insideProjectData = /(^|[\\/])elshehab-data([\\/]|$)/.test(dbFile);
+    const insideProjectData = /(^|[\\/])(naser-data|elshehab-data)([\\/]|$)/.test(dbFile);
     const insideTemp = dbFile.startsWith(path.resolve(os.tmpdir()) + path.sep);
     const namedTest = /\.test\.db$/i.test(dbFile);
     if (insideProjectData) {

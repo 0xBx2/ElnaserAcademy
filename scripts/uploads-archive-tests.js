@@ -21,9 +21,15 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:3112';
 
 let pass = 0;
 let fail = 0;
+
 const check = (name, ok, extra = '') => {
   if (ok) { pass += 1; console.log(`✔ ${name}`); } else { fail += 1; console.log(`✘ ${name} ${extra}`); }
 };
+
+// توافق الصيغ: الأرشيفات القديمة (elshehab-uploads) لازم تفضل مقبولة
+check('صيغة الأرشيف الجديدة مقبولة', archive.acceptsFormat('naser-uploads'));
+check('صيغة أرشيف الشهاب القديمة مقبولة', archive.acceptsFormat('elshehab-uploads'));
+check('أي صيغة تانية بتترفض', !archive.acceptsFormat('something-else'));
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uploads-archive-'));
@@ -122,7 +128,7 @@ const check = (name, ok, extra = '') => {
     const token = require('node:crypto').randomBytes(32).toString('hex');
     const hashed = require('node:crypto').createHash('sha256').update(token).digest('hex');
     await prisma.session.create({ data: { token: hashed, userId: admin.id, expiresAt: new Date(Date.now() + 3600 * 1000) } });
-    const media = await fetch(`${BASE}/api/media/video/${lesson.id}`, { headers: { cookie: `elshehab_session=${token}` } });
+    const media = await fetch(`${BASE}/api/media/video/${lesson.id}`, { headers: { cookie: `naser_session=${token}` } });
     check('الفيديو بيرجع من الموقع بعد الاسترجاع', media.status === 200, `status=${media.status}`);
     const served = Buffer.from(await media.arrayBuffer());
     check('اللي رجع هو نفس الفيديو', served.length === videoBody.length && served.equals(videoBody), `served=${served.length}`);

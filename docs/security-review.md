@@ -15,7 +15,7 @@
 | الرفع | `app/api/admin/upload/route.js` | امتدادات مسموحة لكل نوع، حد حجم، اسم عشوائي، كتابة على `.part` وبعدين rename، والأدمن بس |
 | SQL | Prisma | مفيش `$queryRaw` في كود التطبيق خالص |
 | سجل تدقيق | `lib/audit.js` | كل عملية إدارية بحسابها ووقتها و IP |
-| الأسرار | `.gitignore` | `.env` و`elshehab-data/` و`uploads/` و`*.db` مش في الريبو |
+| الأسرار | `.gitignore` | `.env` و`naser-data/` (والقديم `elshehab-data/`) و`uploads/` و`*.db` مش في الريبو |
 
 ## اللي اتصلح في المراجعة دي
 

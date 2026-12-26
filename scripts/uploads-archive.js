@@ -1,5 +1,7 @@
 'use strict';
 
+const paths = require('../lib/paths.cjs');
+
 /**
  * أرشيف مجلد الرفع (فيديوهات الحصص + مذكرات PDF + صور إثبات التحويل).
  *
@@ -24,7 +26,13 @@ const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
-const FORMAT = 'elshehab-uploads';
+const FORMAT = 'naser-uploads';
+// أرشيفات الرفع القديمة بتتقري عادي — توافق للخلف
+const LEGACY_FORMATS = ['elshehab-uploads'];
+const NAME = 'naser-uploads';
+const LEGACY_NAMES = ['elshehab-uploads'];
+const PAIR_FORMAT = 'naser-backup-pair';
+const PAIR_NAME = 'naser-pair';
 const VERSION = 1;
 const MANIFEST = '_manifest.json';
 const BLOCK = 512;
@@ -47,7 +55,7 @@ function sha256(buffer) {
 }
 
 function uploadDir() {
-  return path.resolve(process.env.UPLOAD_DIR || path.join('..', 'elshehab-data', 'uploads'));
+  return paths.uploadsDir();
 }
 
 /* ------------------------------- كتابة tar ------------------------------- */
@@ -173,21 +181,27 @@ function create({ outDir, keep = 14 } = {}) {
   const out = path.resolve(outDir || process.env.BACKUP_DIR || path.join(process.cwd(), 'backups'));
   fs.mkdirSync(out, { recursive: true });
   if (!fs.existsSync(dir)) {
-    const file = path.join(out, `elshehab-uploads-${stamp()}.tar.gz`);
+    const file = path.join(out, `${NAME}-${stamp()}.tar.gz`);
     const empty = zlib.gzipSync(Buffer.concat([Buffer.alloc(BLOCK * 2)]));
     fs.writeFileSync(file, empty);
     return { file, count: 0, bytes: 0, manifest: { count: 0, files: [] } };
   }
   const { gz, manifest } = buildArchive(dir);
-  const file = path.join(out, `elshehab-uploads-${stamp()}.tar.gz`);
+  const file = path.join(out, `${NAME}-${stamp()}.tar.gz`);
   fs.writeFileSync(file, gz);
 
-  const files = fs.readdirSync(out).filter((name) => name.startsWith('elshehab-uploads-') && name.endsWith('.tar.gz')).sort();
+  const prefixes = [NAME, ...LEGACY_NAMES].map((prefix) => `${prefix}-`);
+  const files = fs.readdirSync(out).filter((name) => prefixes.some((prefix) => name.startsWith(prefix)) && name.endsWith('.tar.gz')).sort();
   const removed = [];
   while (files.length > keep) removed.push(files.shift());
   for (const name of removed) fs.unlinkSync(path.join(out, name));
 
   return { file, count: manifest.count, bytes: manifest.bytes, manifest, removed };
+}
+
+/** هل الصيغة دي مقبولة؟ (الجديدة + صيغة الشهاب القديمة) */
+function acceptsFormat(format) {
+  return format === FORMAT || LEGACY_FORMATS.includes(format);
 }
 
 function read(file) {
@@ -196,7 +210,7 @@ function read(file) {
   const manifestEntry = entries.find((entry) => entry.name === MANIFEST);
   if (!manifestEntry) throw new Error('الأرشيف مفيهوش بيان — مش أرشيف من المنصة');
   const manifest = JSON.parse(manifestEntry.body.toString('utf8'));
-  if (manifest.format !== FORMAT) throw new Error(`مش أرشيف رفع من المنصة: ${manifest.format}`);
+  if (!acceptsFormat(manifest.format)) throw new Error(`مش أرشيف رفع من المنصة: ${manifest.format}`);
   if (manifest.version !== VERSION) throw new Error(`نسخة الأرشيف ${manifest.version} مش مدعومة (المتوقع ${VERSION})`);
   return { manifest, entries: entries.filter((entry) => entry.name !== MANIFEST) };
 }
@@ -244,7 +258,7 @@ function pair({ outDir, keep = 14 } = {}) {
   const uploads = create({ outDir: out, keep });
 
   const link = {
-    format: 'elshehab-backup-pair',
+    format: PAIR_FORMAT,
     version: 1,
     createdAt: new Date().toISOString(),
     database: path.basename(dbInfo.file),
@@ -254,7 +268,7 @@ function pair({ outDir, keep = 14 } = {}) {
     uploadsCount: uploads.count,
     uploadsBytes: uploads.bytes,
   };
-  const linkFile = path.join(out, `elshehab-pair-${stamp()}.json`);
+  const linkFile = path.join(out, `${PAIR_NAME}-${stamp()}.json`);
   fs.writeFileSync(linkFile, `${JSON.stringify(link, null, 2)}\n`);
   return { ...link, linkFile, databaseFile: dbInfo.file, uploadsFile: uploads.file };
 }
@@ -317,4 +331,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { create, read, verify, extract, pair, parseTar, buildArchive };
+module.exports = { create, read, verify, extract, pair, parseTar, buildArchive, acceptsFormat, FORMAT, LEGACY_FORMATS };

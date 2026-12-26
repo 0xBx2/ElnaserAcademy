@@ -1,5 +1,7 @@
 'use strict';
 
+const paths = require('../lib/paths.cjs');
+
 /**
  * أدوات صيانة (بتشتغل من الطرفية، مش من الموقع):
  *
@@ -30,11 +32,11 @@ async function inventory() {
 }
 
 function uploadDir() {
-  return path.resolve(process.env.UPLOAD_DIR || path.join('..', 'elshehab-data', 'uploads'));
+  return paths.uploadsDir();
 }
 
 function logDir() {
-  return path.resolve(process.env.LOG_DIR || 'elshehab-data/logs');
+  return paths.logsDir();
 }
 
 

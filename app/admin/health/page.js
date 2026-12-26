@@ -5,6 +5,7 @@ import { prisma, uploadDir } from '@/lib/db';
 import { FILE_SOURCES, scanUploads, logStats, humanBytes } from '@/lib/upload-inventory.mjs';
 import { isolateMath } from '@/lib/bidi';
 import path from 'node:path';
+import paths from '@/lib/paths.cjs';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'صحة النظام — لوحة الإدارة' };
@@ -33,7 +34,7 @@ export default async function HealthPage() {
   await requireSuperAdmin();
   const health = await systemHealth();
   const uploads = await scanUploads(prisma, uploadDir());
-  const logs = logStats(path.resolve(process.cwd(), process.env.LOG_DIR || 'elshehab-data/logs'));
+  const logs = logStats(paths.logsDir());
   const newestBackup = health.backups[0];
   const backupAgeDays = newestBackup?.modifiedAt ? Math.floor((Date.now() - newestBackup.modifiedAt.getTime()) / 86400000) : null;
 

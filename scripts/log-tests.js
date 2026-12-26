@@ -1,10 +1,14 @@
 'use strict';
 
-/** اختبار سجل الأخطاء: بيكتب، بيحجب الأسرار، وبيقرأ الأحدث الأول. */
-
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const paths = require('../lib/paths.cjs');
+
+/** اختبار سجل الأخطاء: بيكتب، بيحجب الأسرار، وبيقرأ الأحدث الأول. */
+
+// مسار السجل الحقيقي بيتحسب قبل ما الاختبار يغيّر LOG_DIR
+const liveLog = path.join(paths.logsDir(), 'errors.log');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elnaser-log-'));
 process.env.LOG_DIR = dir;
@@ -17,7 +21,6 @@ const check = (name, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ 
 check('السجل بيروح لمجلد مؤقت في الاختبار', logFile().startsWith(dir), logFile());
 
 // سجل التطوير الحقيقي ممنوع يتلمس من الاختبار
-const liveLog = path.resolve(process.cwd(), 'elshehab-data/logs/errors.log');
 const liveBefore = fs.existsSync(liveLog) ? fs.statSync(liveLog).size : -1;
 check('مسار الاختبار مش مسار السجل الحقيقي', path.resolve(logFile()) !== liveLog, logFile());
 

@@ -47,7 +47,7 @@ async function body(path, cookie) {
     adminId = admin.id;
     sessionToken = crypto.randomBytes(24).toString('hex');
     await prisma.session.create({ data: { token: hash(sessionToken), userId: admin.id, expiresAt: new Date(Date.now() + 3600e3) } });
-    const cookie = `elshehab_session=${sessionToken}`;
+    const cookie = `naser_session=${sessionToken}`;
 
     for (const path of ['/', '/login', '/signup', '/courses', '/search', '/about', '/contact', '/teachers']) {
       const page = await body(path, null);

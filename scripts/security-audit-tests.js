@@ -64,7 +64,7 @@ const imp = (file) => import(pathToFileURL(path.join(__dirname, '..', file)).hre
       await prisma.session.create({
         data: { token: crypto.createHash('sha256').update(token).digest('hex'), userId, expiresAt: new Date(Date.now() + 3600 * 1000) },
       });
-      return `elshehab_session=${token}`;
+      return `naser_session=${token}`;
     };
     const viewAs = (cookie, lessonId) =>
       fetch(`${BASE}/api/lesson/view`, {
@@ -144,7 +144,7 @@ const imp = (file) => import(pathToFileURL(path.join(__dirname, '..', file)).hre
     // القاعدة بتتختبر من مسار API: جلسة من غير كوكي الجهاز = زائر
     const viewNoDevice = await viewAs(deviceCookie, free.id);
     check('من غير كوكي الجهاز الجلسة بتترفض', viewNoDevice.status === 401, `status=${viewNoDevice.status}`);
-    const viewWithDevice = await viewAs(`${deviceCookie}; elshehab-device=device-abc`, free.id);
+    const viewWithDevice = await viewAs(`${deviceCookie}; naser-device=device-abc`, free.id);
     check('مع كوكي الجهاز الصح الجلسة شغالة', viewWithDevice.status === 200, `status=${viewWithDevice.status}`);
   } catch (error) {
     fail += 1;

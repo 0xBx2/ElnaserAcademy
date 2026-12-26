@@ -24,8 +24,8 @@ restart الـ remote موجود بالفعل، والخطأ بيتغطى وال
 ## 2) متغيّرات البيئة
 
 ```
-DATABASE_URL=file:/home/container/elnaser-data/elnaser.db
-UPLOAD_DIR=/home/container/elnaser-data/uploads
+DATABASE_URL=file:/home/container/naser-data/elnaser.db
+UPLOAD_DIR=/home/container/naser-data/uploads
 BASE_URL=https://<اسم-الدومين>.duckdns.org
 MAX_UPLOAD_MB=512
 TRUST_PROXY=1
@@ -37,9 +37,9 @@ ADMIN_PASSWORD=<كلمة سر قوية>
 `DATABASE_URL` و`UPLOAD_DIR` برة مجلد الكود. `PORT` البانل بيضيفه، متكتبهوش.
 
 `start.js` و`prisma/seed.js` بيقروا `.env` بنفسهم قبل أي خطوة، وبيحوّلوا أي مسار
-نسبي لمطلق جوه مجلد التشغيل (`/home/container`). يعني `./elnaser-data/...` في `.env`
+نسبي لمطلق جوه مجلد التشغيل (`/home/container`). يعني `./naser-data/...` في `.env`
 بيكفي، وأي مسار نسبي بيحاول يطلع بره الكونتينر بيترد لجوه — الـ seed مابيموتش بـ ENOENT
-على `/home/elnaser-data` تاني. لو مكتبت الحقلين خالص، الافتراضي `./elnaser-data` جوه المجلد.
+على `/home/naser-data` تاني. لو مكتبت الحقلين خالص، الافتراضي `./naser-data` جوه المجلد.
 ممنوع أي سر في الريبو.
 
 ## 3) أول تشغيل

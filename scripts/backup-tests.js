@@ -19,7 +19,7 @@ const zlib = require('node:zlib');
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elshehab-backup-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'naser-backup-'));
 const copyDb = path.join(dir, 'copy.db');
 const env = (url) => ({ ...process.env, DATABASE_URL: `file:${url}` });
 const run = (args, url) => execFileSync('node', ['scripts/backup.js', ...args], { env: env(url), encoding: 'utf8' });
@@ -40,7 +40,7 @@ const check = (name, ok, extra = '') => {
 // فلازم يشتغل على القاعدة المؤقتة اللي الـrunner جهزها.
 const liveUrl = process.env.DATABASE_URL
   ? process.env.DATABASE_URL.replace(/^file:/, '')
-  : path.resolve(process.cwd(), 'elshehab-data/elshehab.db');
+  : path.resolve(process.cwd(), 'naser-data/elnaser.db');
 
 (async () => {
   try {
@@ -105,6 +105,21 @@ const liveUrl = process.env.DATABASE_URL
       refused = /بصمة الملف مش مطابقة/.test(String(error.stdout || error.message));
     }
     check('الملف المتلاعب بيه بيترفض', refused);
+
+    // توافق للخلف: ملف نسخة بصيغة الشهاب القديمة لازم يتقري عادي
+    const legacyFile = path.join(dir, 'elshehab-backup-legacy.json.gz');
+    const legacy = JSON.parse(zlib.gunzipSync(fs.readFileSync(backup)).toString('utf8'));
+    legacy.format = 'elshehab-backup';
+    fs.writeFileSync(legacyFile, zlib.gzipSync(Buffer.from(JSON.stringify(legacy), 'utf8')));
+    let legacyOk = false;
+    try {
+      run(['verify', legacyFile], liveUrl);
+      legacyOk = true;
+    } catch (error) {
+      legacyOk = false;
+    }
+    check('نسخة بصيغة الشهاب القديمة بتتقري', legacyOk);
+    check('اسم ملف النسخة الجديدة naser-backup', path.basename(backup).startsWith('naser-backup-'), path.basename(backup));
 
     // الجرد لازم يغطي كل جدول في الـschema، وإلا الاسترجاع بيضيّع الجدول بصمت
     const schemaText = fs.readFileSync(path.join(__dirname, '..', 'prisma', 'schema.prisma'), 'utf8');

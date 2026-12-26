@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { safeNext } from '@/lib/auth';
 import { TwoFactorForm } from '@/components/auth/TwoFactorForm';
 import { EmblemMark } from '@/components/naser/Emblem';
+import { TWO_FA_COOKIE, TWO_FA_COOKIE_LEGACY, readCookie } from '@/lib/cookies';
 
 export const metadata = { title: 'كود التحقق', robots: { index: false, follow: false } };
 
@@ -11,7 +12,7 @@ export default async function TwoFactorPage({ searchParams }) {
   const next = safeNext(params?.next, '');
   const jar = await cookies();
   // مفيش تذكرة = مفيش خطوة تانية مفتوحة، نرجع للدخول
-  if (!jar.get('elshehab_2fa')?.value) redirect('/login');
+  if (!readCookie(jar, TWO_FA_COOKIE, TWO_FA_COOKIE_LEGACY)) redirect('/login');
 
   return (
     <div className="en-auth">

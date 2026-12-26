@@ -27,7 +27,7 @@ async function sessionCookie(userId) {
   await prisma.session.create({
     data: { token: crypto.createHash('sha256').update(token).digest('hex'), userId, expiresAt: new Date(Date.now() + 3600 * 1000) },
   });
-  return `elshehab_session=${token}`;
+  return `naser_session=${token}`;
 }
 
 const visit = (path, cookie) =>
@@ -115,7 +115,7 @@ function unguardedPages() {
     ticket = await prisma.twoFactorTicket.create({
       data: { tokenHash: crypto.createHash('sha256').update(token).digest('hex'), userId: admin.id, expiresAt: new Date(Date.now() + 600000) },
     });
-    const pendingCookie = `elshehab_2fa=${token}`;
+    const pendingCookie = `naser_2fa=${token}`;
     for (const path of ['/admin', '/admin/security']) {
       const res = await visit(path, pendingCookie);
       const location = res.headers.get('location') || '';
