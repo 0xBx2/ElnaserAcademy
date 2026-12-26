@@ -1,11 +1,34 @@
+import { headers } from 'next/headers';
 import { prisma } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
-export default async function sitemap() {
-  const base = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+/**
+ * أصل الموقع: BASE_URL المضبوط في البيئة هو المصدر الأول.
+ * لو مش متظبط (زي تشغيل على IP وبورت)، بناخده من الطلب نفسه
+ * عشان الخريطة ما تطلعش أبدًا بـ localhost.
+ */
+async function resolveBase() {
+  const configured = String(process.env.BASE_URL || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
 
-  const staticPages = ['', '/courses', '/about', '/contact'].map((path) => ({
+  try {
+    const h = await headers();
+    const host = h.get('x-forwarded-host') || h.get('host');
+    if (host) {
+      const proto = h.get('x-forwarded-proto') || 'http';
+      return `${proto}://${host}`;
+    }
+  } catch {
+    // بره سياق الطلب (توليد ثابت) مفيش هيدرز
+  }
+  return 'http://localhost:3000';
+}
+
+export default async function sitemap() {
+  const base = await resolveBase();
+
+  const staticPages = ['', '/courses', '/teachers', '/subscribe', '/about', '/contact'].map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
     changeFrequency: path === '' ? 'weekly' : 'monthly',

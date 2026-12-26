@@ -3,6 +3,7 @@ import './theme.css';
 import './globals.css';
 import './sheet.css';
 import './elnaser.css';
+import { headers } from 'next/headers';
 import { getSettings } from '@/lib/settings';
 import { getCurrentUser } from '@/lib/auth';
 import { unreadCount } from '@/lib/notify';
@@ -12,7 +13,7 @@ import ServiceWorker from '@/components/ServiceWorker';
 import FlashFromQuery from '@/components/FlashFromQuery';
 
 // بيتنفّذ قبل رسم الصفحة: بيقرا اختيار الثيم من الجهاز عشان مفيش وميض
-const THEME_BOOT = `(function(){try{var t=localStorage.getItem('elshehab-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();`;
+const THEME_BOOT = `(function(){try{var t=localStorage.getItem('naser-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();`;
 
 const bodyFont = localFont({
   variable: '--font-body',
@@ -63,12 +64,24 @@ const monoFont = localFont({
   ],
 });
 
-const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+// أصل الموقع: BASE_URL لو متظبط، وإلا من الطلب نفسه (مش localhost على السيرفر)
+async function resolveBaseUrl() {
+  const configured = String(process.env.BASE_URL || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+  try {
+    const h = await headers();
+    const host = h.get('x-forwarded-host') || h.get('host');
+    if (host) return `${h.get('x-forwarded-proto') || 'http'}://${host}`;
+  } catch {
+    // مفيش هيدرز بره سياق الطلب
+  }
+  return 'http://localhost:3000';
+}
 
 export async function generateMetadata() {
   const settings = await getSettings();
   return {
-    metadataBase: new URL(baseUrl),
+    metadataBase: new URL(await resolveBaseUrl()),
     title: {
       default: `${settings.siteName} — ${settings.teacherTitle} ${settings.teacherName}`,
       template: `%s | ${settings.siteName}`,

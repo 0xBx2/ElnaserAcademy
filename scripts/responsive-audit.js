@@ -36,7 +36,7 @@ const PROBE = () => {
   document.querySelectorAll('body *').forEach((el) => {
     if (!visible(el)) return;
     // الزخارف المقصوصة جوه حاوية overflow:hidden مش بتأثر على الصفحة
-    if (el.closest('.chem-scene, .lab-decor, .hero-bg, [data-decor]')) return;
+    if (el.closest('.en-mast, .hero-bg, [data-decor]')) return;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     if (cs.position === "fixed") return;
@@ -88,7 +88,7 @@ const PROBE = () => {
     for (const width of WIDTHS) {
       await anonPage.setViewport({ width, height: 900, deviceScaleFactor: 1, isMobile: width <= 430, hasTouch: width <= 430 });
       for (const [url, name] of PUBLIC_PAGES) {
-        await anonPage.evaluateOnNewDocument((t) => { try { localStorage.setItem('elshehab-theme', t); } catch {} }, theme);
+        await anonPage.evaluateOnNewDocument((t) => { try { localStorage.setItem('naser-theme', t); } catch {} }, theme);
         await anonPage.goto(`${BASE}${url}`, { waitUntil: 'domcontentloaded' });
         await new Promise((r) => setTimeout(r, 350));
         const p = await anonPage.evaluate(PROBE);
@@ -113,7 +113,7 @@ const PROBE = () => {
     for (const width of WIDTHS) {
       await adminPage.setViewport({ width, height: 900, deviceScaleFactor: 1, isMobile: width <= 430, hasTouch: width <= 430 });
       for (const [url, name] of PRIVATE_PAGES) {
-        await adminPage.evaluateOnNewDocument((t) => { try { localStorage.setItem('elshehab-theme', t); } catch {} }, theme);
+        await adminPage.evaluateOnNewDocument((t) => { try { localStorage.setItem('naser-theme', t); } catch {} }, theme);
         await adminPage.goto(`${BASE}${url}`, { waitUntil: 'domcontentloaded' });
         await new Promise((r) => setTimeout(r, 350));
         const p = await adminPage.evaluate(PROBE);

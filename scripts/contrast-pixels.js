@@ -6,7 +6,7 @@ require('dotenv').config();
   for (const theme of ['dark', 'light']) {
     const p = await b.newPage();
     await p.setViewport({ width: 1280, height: 900 });
-    await p.evaluateOnNewDocument((t) => localStorage.setItem('elshehab-theme', t), theme);
+    await p.evaluateOnNewDocument((t) => localStorage.setItem('naser-theme', t), theme);
     await p.goto('http://127.0.0.1:3111/', { waitUntil: 'networkidle0' });
     const boxes = await p.evaluate(() => {
       const pick = ['.eyebrow', '.section-sub', '.cred', '.hero-meta b', '.hero-meta span'];

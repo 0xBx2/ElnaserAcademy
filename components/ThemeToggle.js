@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Moon, Sun } from '@/components/icons';
 
-const KEY = 'elshehab-theme';
+const KEY = 'naser-theme';
 
 /** زرار تبديل الثيم — بيحفظ الاختيار على الجهاز وبيغيّر data-theme على <html>. */
 export default function ThemeToggle() {

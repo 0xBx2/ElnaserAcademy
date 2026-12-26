@@ -62,7 +62,7 @@ async function main() {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
     await page.evaluateOnNewDocument((value) => {
-      try { localStorage.setItem('elshehab-theme', value); } catch {}
+      try { localStorage.setItem('naser-theme', value); } catch {}
     }, theme);
     await page.goto(`${BASE}/login`, { waitUntil: 'networkidle2' });
     await page.type('input[name="identifier"]', phone);
@@ -82,13 +82,13 @@ async function main() {
 
   const anon = await browser.createBrowserContext();
   const anonPage = await anon.newPage();
-  await anonPage.evaluateOnNewDocument(() => { try { localStorage.setItem('elshehab-theme', 'dark'); } catch {} });
+  await anonPage.evaluateOnNewDocument(() => { try { localStorage.setItem('naser-theme', 'dark'); } catch {} });
   await shot(anonPage, '/', '01-home-dark.png');
   await shot(anonPage, '/courses', '02-courses-dark.png');
 
   const light = await browser.createBrowserContext();
   const lightPage = await light.newPage();
-  await lightPage.evaluateOnNewDocument(() => { try { localStorage.setItem('elshehab-theme', 'light'); } catch {} });
+  await lightPage.evaluateOnNewDocument(() => { try { localStorage.setItem('naser-theme', 'light'); } catch {} });
   await shot(lightPage, '/', '07-home-light.png');
 
   const studentSession = await session(studentPhone, 'demo12345', 'dark');

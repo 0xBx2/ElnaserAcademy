@@ -19,19 +19,19 @@ export default async function SearchPage({ searchParams }) {
         <div className="wrap">
           <span className="eyebrow">البحث</span>
           <h1>دوّر في المنصة</h1>
-          <p>اكتب اسم درس أو كورس أو امتحان أو عنصر أو قانون، والبحث بيرجّع من كل حاجة في مكان واحد.</p>
+          <p>اكتب اسم درس أو كورس أو امتحان أو واجب، والبحث بيرجّع من كل حاجة في مكان واحد.</p>
         </div>
       </div>
 
       <section className="section section-tight">
         <div className="wrap">
-          <form className="lab-search" action="/search" method="get" style={{ marginBottom: 18 }}>
+          <form className="search-bar" action="/search" method="get" style={{ marginBottom: 18 }}>
             <input
               className="input"
               type="search"
               name="q"
               defaultValue={query}
-              placeholder="مثال: الاتزان، حصة 3، ميثان، قانون بويل"
+              placeholder="مثال: النحو، حصة 3، Differentiation، امتحان الشهر"
               aria-label="بحث في المنصة"
             />
             <button className="btn btn-primary" type="submit">دوّر</button>

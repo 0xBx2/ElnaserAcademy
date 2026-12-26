@@ -113,7 +113,7 @@ export default async function AdminCoursesPage({ searchParams }) {
                 <span className="label">
                   اسم الدرس <span className="req">*</span>
                 </span>
-                <input className="input" name="title" required placeholder="كيمياء تانية ثانوي — الترم الأول" />
+                <input className="input" name="title" required placeholder="اللغة العربية — الصف الأول الثانوي — الترم الأول" />
               </label>
 
               <label className="field">

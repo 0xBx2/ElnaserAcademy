@@ -1,5 +1,5 @@
 /* عامل الخدمة: بيخزّن هيكل الموقع العام بس — مفيش صفحات خاصة ولا فيديوهات ولا ملفات مرفوعة. */
-const VERSION = 'elshehab-v2';
+const VERSION = 'naser-v3';
 const SHELL = ['/', '/offline', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/pdf.worker.min.mjs'];
 
 const PRIVATE = [/^\/admin/, /^\/dashboard/, /^\/wallet/, /^\/parent/, /^\/api/, /^\/uploads/, /^\/exams\//, /^\/redeem/, /^\/confirm-email/, /^\/reset-password/, /^\/forgot-password/];

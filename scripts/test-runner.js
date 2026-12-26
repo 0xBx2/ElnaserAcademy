@@ -107,8 +107,8 @@ async function waitForServer(url, timeoutMs = 60000) {
 }
 
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elshabab-test-'));
-  const dbFile = path.join(dir, 'elshabab.test.db');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elnaser-test-'));
+  const dbFile = path.join(dir, 'elnaser.test.db');
   const port = await freePort();
   const baseUrl = `http://127.0.0.1:${port}`;
 

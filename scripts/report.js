@@ -8,7 +8,7 @@
  *   node scripts/report.js weekly --to 2026-12-16   نهاية الفترة (افتراضيًا النهاردة)
  *
  * اسم الملف بيقول نوع التقرير والفترة اللي بيغطيها:
- *   elshehab-report-weekly-2026-12-09_to_2026-12-16.md
+ *   elnaser-report-weekly-2026-12-09_to_2026-12-16.md
  */
 
 const fs = require('node:fs');
@@ -121,11 +121,11 @@ async function buildWeekly({ from, to, start, end }) {
 
   const body = await buildWeekly({ from, to, start, end });
   fs.mkdirSync(outDir, { recursive: true });
-  const file = path.join(outDir, `elshehab-report-weekly-${from}_to_${to}.md`);
+  const file = path.join(outDir, `elnaser-report-weekly-${from}_to_${to}.md`);
   fs.writeFileSync(file, `${body}\n`, 'utf8');
 
   const keep = Math.max(1, Number(arg('keep', 14)) || 14);
-  const files = fs.readdirSync(outDir).filter((name) => name.startsWith('elshehab-report-weekly-') && name.endsWith('.md')).sort();
+  const files = fs.readdirSync(outDir).filter((name) => name.startsWith('elnaser-report-weekly-') && name.endsWith('.md')).sort();
   const removed = [];
   while (files.length > keep) {
     const old = files.shift();

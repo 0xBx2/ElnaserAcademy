@@ -63,7 +63,7 @@ async function search(page, query) {
     check('كلمة «مفضلة» بتوصل للمفضلة', /المفضلة وملاحظاتي/.test(text), text.slice(0, 300));
 
     text = await search(page, 'هيدروجين');
-    check('البحث في المعمل لسه شغال', /هيدروجين/.test(text), text.slice(0, 300));
+    check('قاموس الكيمياء القديم اتشال — مفيش نتايج', /مفيش/.test(text), text.slice(0, 300));
 
     text = await search(page, `zzz-${STAMP}-none`);
     check('بحث مش موجود بيقول مفيش نتايج', /مفيش|مفيش نتايج/.test(text), text.slice(0, 300));

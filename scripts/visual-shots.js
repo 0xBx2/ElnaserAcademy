@@ -27,7 +27,7 @@ const OUT = '/downloads/visual';
   for (const theme of ['dark', 'light']) {
     for (const [width, tag] of [[1440, 'desktop'], [390, 'phone']]) {
       await page.setViewport({ width, height: 1000, isMobile: width <= 430, hasTouch: width <= 430 });
-      await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('elshehab-theme', t); } catch {} }, theme);
+      await page.evaluateOnNewDocument((t) => { try { localStorage.setItem('naser-theme', t); } catch {} }, theme);
       for (const [url, name] of jobs) {
         await page.goto(`${BASE}${url}`, { waitUntil: 'networkidle2' });
         await new Promise((r) => setTimeout(r, 900));

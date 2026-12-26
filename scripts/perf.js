@@ -90,7 +90,7 @@ async function measure(page, url) {
 }
 
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elshehab-perf-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elnaser-perf-'));
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   const env = {

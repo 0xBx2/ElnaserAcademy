@@ -14,17 +14,17 @@
 
 ```bash
 # النسخة الكاملة (قاعدة + رفع) — ده اللي بيتشغّل كل يوم
-npm run backup:pair                       # → backups/elshehab-backup-*.json.gz
-                                          #   backups/elshehab-uploads-*.tar.gz
-                                          #   backups/elshehab-pair-*.json   (ملف الربط)
+npm run backup:pair                       # → backups/elnaser-backup-*.json.gz
+                                          #   backups/elnaser-uploads-*.tar.gz
+                                          #   backups/elnaser-pair-*.json   (ملف الربط)
 
 npm run backup                            # قاعدة بس (لو مش عايز الرفع في اللفة دي)
 npm run uploads:archive                   # الرفع بس
-npm run uploads:verify -- backups/elshehab-uploads-....tar.gz
-npm run backup:verify -- backups/elshehab-backup-....json.gz
+npm run uploads:verify -- backups/elnaser-uploads-....tar.gz
+npm run backup:verify -- backups/elnaser-backup-....json.gz
 npm run backup:compare -- A.json.gz B.json.gz
 npm run backup:restore -- backups/....json.gz --yes
-npm run uploads:extract -- backups/elshehab-uploads-....tar.gz --to <مجلد الرفع> --yes
+npm run uploads:extract -- backups/elnaser-uploads-....tar.gz --to <مجلد الرفع> --yes
 npm run test:backup                       # دورة كاملة على نسخة منفصلة
 npm run test:uploads-archive              # دورة أرشيف الرفع على نسخة منفصلة
 ```
@@ -41,7 +41,7 @@ npm run test:uploads-archive              # دورة أرشيف الرفع عل�
 
 1. رجّع قاعدة البيانات الأول (`backup:restore --yes`) — لأنها اللي فيها أسماء الملفات.
 2. بعدين فك أرشيف الرفع في **نفس** مجلد `UPLOAD_DIR` اللي السيرفر بيقرأ منه
-   (`uploads:extract ... --to /home/container/elshehab-data/uploads --yes`).
+   (`uploads:extract ... --to /home/container/elnaser-data/uploads --yes`).
 3. اتحقق: `uploads:verify` على الأرشيف قبل الفك، وبعد الفك افتح حصة فيها فيديو من الموقع.
    الاختبار الآلي بيعمل ده بالظبط: بيمسح مجلد الرفع، يرجّعه من الأرشيف، وبعدين يطلب الفيديو
    من `/api/media/video/<id>` ويتأكد إن البايتات هي هي.
@@ -102,7 +102,7 @@ cd /home/container && node scripts/uploads-archive.js pair --out /home/container
 التقرير الأسبوعي بيتكتب ملف Markdown في `reports/`، واسمه بيقول نوعه والفترة اللي بيغطيها:
 
 ```
-reports/elshehab-report-weekly-2026-12-10_to_2026-12-16.md
+reports/elnaser-report-weekly-2026-12-10_to_2026-12-16.md
 ```
 
 نفس فكرة الاحتفاظ: بيحتفظ بآخر 14 تقرير وبيمسح الأقدم (`--keep`).
@@ -132,7 +132,7 @@ npm run report:weekly -- --to 2026-12-16     # فترة تنتهي في تاري
 
 ## تحذير مهم عن قاعدة البيانات
 
-قاعدة البيانات SQLite بتشتغل بوضع WAL. **نسخ ملف `elshehab.db` بـ `cp` مش نسخة صحيحة**:
+قاعدة البيانات SQLite بتشتغل بوضع WAL. **نسخ ملف `elnaser.db` بـ `cp` مش نسخة صحيحة**:
 وقت الاختبار كان ملف الداتابيز حجمه صفر والبيانات كلها في ملف الـ WAL، فأي `cp` كان هيسيب
 النسخة فاضية من غير أي رسالة خطأ. لو محتاج نسخة من ملف الداتابيز نفسه استخدم:
 

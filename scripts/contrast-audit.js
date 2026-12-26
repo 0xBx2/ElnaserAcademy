@@ -22,7 +22,7 @@ const PAGES = [
   for (const theme of ['dark', 'light']) {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 900 });
-    await page.evaluateOnNewDocument((t) => localStorage.setItem('elshehab-theme', t), theme);
+    await page.evaluateOnNewDocument((t) => localStorage.setItem('naser-theme', t), theme);
     // تسجيل الدخول للأدمن عشان صفحات اللوحات
     for (const [path, label] of PAGES) {
       await page.goto(BASE + path, { waitUntil: 'networkidle0' });

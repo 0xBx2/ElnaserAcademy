@@ -65,7 +65,7 @@ async function main() {
     const context = await browser.createBrowserContext();
     const page = await context.newPage();
     await page.evaluateOnNewDocument((value) => {
-      try { localStorage.setItem('elshehab-theme', value); } catch {}
+      try { localStorage.setItem('naser-theme', value); } catch {}
     }, theme);
 
     if (pages.some((p) => p.auth)) {

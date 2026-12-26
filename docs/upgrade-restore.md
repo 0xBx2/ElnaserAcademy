@@ -30,11 +30,11 @@
 
 ### الخطوات على السيرفر
 ```bash
-cd /path/to/elshehab
+cd /path/to/elnaser
 npm run backup                 # نسخة قبل أي حاجة
-npm run backup:verify -- backups/elshehab-backup-<التاريخ>.json.gz
+npm run backup:verify -- backups/elnaser-backup-<التاريخ>.json.gz
 npm run backup:restore -- backups/<الملف> --yes
-pm2 restart elshehab           # أو أي طريقة تشغيل عندك
+pm2 restart elnaser           # أو أي طريقة تشغيل عندك
 ```
 الاسترجاع بيعمل نسخة أمان (`pre-restore-*.json.gz`) قبل ما يمسح، فلو الاسترجاع نفسه طلع غلط،
 فيه ملف ترجع منه.
@@ -53,14 +53,14 @@ pm2 restart elshehab           # أو أي طريقة تشغيل عندك
 
 ### الخطوات على السيرفر
 ```bash
-cd /path/to/elshehab
+cd /path/to/elnaser
 npm run backup                 # إلزامي: الترقية مش بترجع لوحدها
 git pull
 npm ci                         # لو فيه حزم جديدة
 npx prisma migrate deploy      # بيطبّق الترحيلات الجديدة بس
 npx prisma generate
 npm run build
-pm2 restart elshehab
+pm2 restart elnaser
 curl -s localhost:3000/api/health   # أو افتح /admin/health
 ```
 لو `migrate deploy` فشل في النص: متعملش `migrate resolve` على السيرفر قبل ما تشوف الخطأ،
@@ -85,16 +85,16 @@ curl -s localhost:3000/api/health   # أو افتح /admin/health
 
 ### الخطوات على السيرفر
 ```bash
-cd /path/to/elshehab
+cd /path/to/elnaser
 # 1) نسخة كاملة (قاعدة + رفع)
 npm run backup:pair
-npm run backup:verify -- backups/elshehab-backup-<التاريخ>.json.gz
-npm run uploads:verify -- backups/elshehab-uploads-<التاريخ>.tar.gz
+npm run backup:verify -- backups/elnaser-backup-<التاريخ>.json.gz
+npm run uploads:verify -- backups/elnaser-uploads-<التاريخ>.tar.gz
 
 # 2) عند الاسترجاع: القاعدة الأول، وبعدين مجلد الرفع
-npm run backup:restore -- backups/elshehab-backup-<التاريخ>.json.gz --yes
-npm run uploads:extract -- backups/elshehab-uploads-<التاريخ>.tar.gz --to "$UPLOAD_DIR" --yes
-pm2 restart elshehab
+npm run backup:restore -- backups/elnaser-backup-<التاريخ>.json.gz --yes
+npm run uploads:extract -- backups/elnaser-uploads-<التاريخ>.tar.gz --to "$UPLOAD_DIR" --yes
+pm2 restart elnaser
 # 3) تأكيد: افتح حصة فيها فيديو من الموقع
 ```
 

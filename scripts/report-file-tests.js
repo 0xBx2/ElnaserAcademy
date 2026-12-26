@@ -13,14 +13,14 @@ const { execFileSync } = require('node:child_process');
 let pass = 0, fail = 0;
 const check = (name, ok, extra = '') => { if (ok) { pass += 1; console.log(`✔ ${name}`); } else { fail += 1; console.log(`✘ ${name} ${extra}`); } };
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elshabab-reports-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'elnaser-reports-'));
 
 try {
   const run = (args) => JSON.parse(execFileSync(process.execPath, ['scripts/report.js', 'weekly', '--out', dir, ...args], { encoding: 'utf8' }));
 
   const first = run(['--to', '2026-12-16']);
   const name = path.basename(first.file);
-  check('اسم الملف بيقول نوعه وفترته', /^elshehab-report-weekly-2026-12-10_to_2026-12-16\.md$/.test(name), name);
+  check('اسم الملف بيقول نوعه وفترته', /^elnaser-report-weekly-2026-12-10_to_2026-12-16\.md$/.test(name), name);
   check('الملف اتكتب فعلاً', fs.existsSync(first.file) && first.bytes > 100, String(first.bytes));
 
   const body = fs.readFileSync(first.file, 'utf8');
