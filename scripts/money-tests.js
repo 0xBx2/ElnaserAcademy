@@ -11,7 +11,7 @@ require('./test-guard.js').assertDisposableTestEnv();
 
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
-const { approveTopupTx, balanceOf, purchaseLessonTx } = require('../lib/wallet-core');
+const { approveTopupTx, balanceOf, purchaseLessonTx, refundPurchaseTx } = require('../lib/wallet-core');
 
 require('dotenv').config();
 
@@ -92,6 +92,27 @@ async function main() {
       return index !== -1 && walletActions.slice(index, index + 240).includes('requireSuperAdminAction(');
     });
     check('الإيداع والتعديل والاسترجاع للأدمن الكامل بس (requireSuperAdminAction في كل أكشن)', adminOnly);
+
+    // 7) الاسترجاع: بيرجّع الرصيد، وليه قيد في السجل، ومايتكررش
+    const purchaseEntry = await prisma.walletEntry.findFirst({
+      where: { userId: student.id, kind: 'purchase', amount: { lt: 0 } },
+      orderBy: { createdAt: 'desc' },
+    });
+    const balanceBeforeRefund = await balanceOf(prisma, student.id);
+    const refund = await refundPurchaseTx(prisma, { entryId: purchaseEntry.id, actorId: null, reason: 'اختبار' });
+    const balanceAfterRefund = await balanceOf(prisma, student.id);
+    check('الاسترجاع بيرجّع المبلغ للرصيد', refund.ok === true && balanceAfterRefund === balanceBeforeRefund - purchaseEntry.amount, `قبل ${balanceBeforeRefund} بعد ${balanceAfterRefund}`);
+    const refundEntry = await prisma.walletEntry.findFirst({ where: { userId: student.id, kind: 'refund' } });
+    check('الاسترجاع ليه قيد في السجل مربوط بالشراء', Boolean(refundEntry) && refundEntry.refType === 'refund_of' && refundEntry.refId === purchaseEntry.id, JSON.stringify(refundEntry && { kind: refundEntry.kind, refType: refundEntry.refType }));
+
+    const doubleRefund = await refundPurchaseTx(prisma, { entryId: purchaseEntry.id, actorId: null, reason: 'اختبار' });
+    const balanceAfterDouble = await balanceOf(prisma, student.id);
+    check('الاسترجاع التاني لنفس الشراء مرفوض', doubleRefund.ok === false, JSON.stringify(doubleRefund));
+    check('الرصيد ماتغيّرش من الاسترجاع المكرر', balanceAfterDouble === balanceAfterRefund, `${balanceAfterDouble}`);
+
+    const notPurchase = await prisma.walletEntry.findFirst({ where: { userId: student.id, kind: 'topup' } });
+    const badRefund = notPurchase ? await refundPurchaseTx(prisma, { entryId: notPurchase.id, actorId: null }) : { ok: false, code: 'NOT_PURCHASE' };
+    check('استرجاع قيد مش شراء مرفوض', badRefund.ok === false && badRefund.code === 'NOT_PURCHASE', JSON.stringify(badRefund));
   } finally {
     await prisma.walletEntry.deleteMany({ where: { userId: student.id } });
     await prisma.topupRequest.deleteMany({ where: { userId: student.id } });
