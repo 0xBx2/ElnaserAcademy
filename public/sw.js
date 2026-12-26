@@ -2,7 +2,13 @@
 const VERSION = 'naser-v3';
 const SHELL = ['/', '/offline', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/pdf.worker.min.mjs'];
 
-const PRIVATE = [/^\/admin/, /^\/dashboard/, /^\/wallet/, /^\/parent/, /^\/api/, /^\/uploads/, /^\/exams\//, /^\/redeem/, /^\/confirm-email/, /^\/reset-password/, /^\/forgot-password/];
+// كل صفحة فيها بيانات مستخدم: ممنوع تتخزن في الكاش نهائيًا
+const PRIVATE = [
+  /^\/admin/, /^\/dashboard/, /^\/wallet/, /^\/parent/, /^\/api/, /^\/uploads/, /^\/exams\//,
+  /^\/redeem/, /^\/confirm-email/, /^\/reset-password/, /^\/forgot-password/,
+  /^\/account/, /^\/notifications/, /^\/progress/, /^\/favorites/, /^\/planner/,
+  /^\/homework/, /^\/choose-year/, /^\/search/, /^\/subscribe/, /^\/signup/, /^\/login/,
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

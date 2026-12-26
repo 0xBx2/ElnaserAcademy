@@ -63,3 +63,13 @@ ADMIN_PASSWORD=<كلمة سر قوية>
 - `/admin/subjects` فيه 4 مواد، و`/admin/teachers` فيها 5 مدرّسين.
 - `/courses` بتعرض كورسات المنشورة، و`/teachers` صور المدرّسين.
 - اللوج مكتوب فيه `prisma migrate deploy` ثم `next build` ثم `next start` من غير أخطاء.
+
+## ملاحظات SQLite في الإنتاج
+
+- التطبيق بيشغّل `PRAGMA journal_mode = WAL` و`busy_timeout = 10000` و`foreign_keys = ON`
+  مرة واحدة على عميل Prisma (`lib/db-pragmas.js`). من غيرهم أي كتابة متزامنة بترمي
+  «database is locked» على طول.
+- WAL بيعمل ملفين جانب قاعدة البيانات: `-wal` و`-shm`. النسخ الاحتياطي بياخدهم في
+  الاعتبار (بيستخدم VACUUM INTO اللي بيقرا الحالة المتفق عليها)، فمتنسخش الملف لوحده.
+- SQLite بتقفل الكتابة لمعاملة واحدة في المرة. أي مسار جديد بيكتب بالتوازي محتاج
+  إعادة محاولة عند القفل — شوف `redeemLessonWithRetry` في `lib/codes-redeem.js`.
