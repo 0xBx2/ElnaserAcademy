@@ -76,6 +76,7 @@ async function pasteCsv(page, csv) {
   // أرقام مصرية صالحة: 11 رقم بالظبط (010 + 6 أرقام الختم + 2 للتمييز)
   const mkPhone = (n) => `010${STAMP}${String(n).padStart(2, '0')}`;
   const phones = {
+    noStage: mkPhone(12),
     good: mkPhone(1),
     good2: mkPhone(2),
     bad: mkPhone(3),
@@ -120,11 +121,11 @@ async function pasteCsv(page, csv) {
 
     // ── ٢) ملف فيه سليم + غلط + مكرر + محاولة أدمن
     const csv = [
-      'الاسم,الموبايل,ولي الأمر,الصف,role,isActive,passwordHash',
-      `طالب سليم ${STAMP},${phones.good},01111111111,2,student,true,x`,
-      `طالب رقمه غلط,12345,,2,student,true,x`,
-      `${student.name},${student.phone},,2,student,true,x`,
-      `طالب أدمن ${STAMP},${phones.role},,3,admin,true,csvpass123`,
+      'الاسم,الموبايل,ولي الأمر,الصف,المرحلة,role,isActive,passwordHash',
+      `طالب سليم ${STAMP},${phones.good},01111111111,2,عام,student,true,x`,
+      `طالب رقمه غلط,12345,,2,عام,student,true,x`,
+      `${student.name},${student.phone},,2,عام,student,true,x`,
+      `طالب أدمن ${STAMP},${phones.role},,3,أزهر,admin,true,csvpass123`,
     ].join('\n');
 
     text = await pasteCsv(page, csv);
@@ -187,9 +188,14 @@ async function pasteCsv(page, csv) {
     check('العملية مسجلة في سجل التدقيق', Boolean(auditRow) && /اتعمل 2/.test(auditRow.meta || ''), auditRow ? auditRow.meta : 'مفيش');
 
     // ── ٤) رقم مكرر جوه نفس الملف
-    text = await pasteCsv(page, ['الاسم,الموبايل', `مكرر في الملف ${STAMP},${phones.good2}`, `نفس الرقم ${STAMP},${phones.good2}`].join('\n'));
+    text = await pasteCsv(page, ['الاسم,الموبايل,الصف,المرحلة', `مكرر في الملف ${STAMP},${phones.good2},2,عام`, `نفس الرقم ${STAMP},${phones.good2},2,عام`].join('\n'));
     check('الرقم المكرر جوه الملف بيتمسك قبل الكتابة', /الرقم مكرر في الملف/.test(text), text.replace(/\s+/g, ' ').slice(0, 300));
     check('وفي نفس الوقت صف واحد جاهز', /1 جاهز/.test(text), text.replace(/\s+/g, ' ').slice(0, 300));
+
+    // ── ٤ب) صف من غير مرحلة: لازم يترفض قبل أي كتابة
+    text = await pasteCsv(page, ['الاسم,الموبايل,الصف', `من غير مرحلة ${STAMP},${phones.noStage},2`].join('\n'));
+    check('صف من غير مرحلة بيترفض', /المرحلة مطلوبة/.test(text), text.replace(/\s+/g, ' ').slice(0, 300));
+    check('ومن غير مرحلة مش محسوب جاهز', /0 جاهز/.test(text), text.replace(/\s+/g, ' ').slice(0, 300));
 
     // ── ٥) بريد مستخدم لحساب تاني
     const emailOwner = await prisma.user.create({
@@ -203,7 +209,7 @@ async function pasteCsv(page, csv) {
       },
     });
     newPhones.push(emailOwner.phone);
-    text = await pasteCsv(page, ['الاسم,الموبايل,البريد', `بريد مكرر ${STAMP},${phones.good2},owner-${STAMP}@test.local`].join('\n'));
+    text = await pasteCsv(page, ['الاسم,الموبايل,البريد,الصف,المرحلة', `بريد مكرر ${STAMP},${phones.good2},owner-${STAMP}@test.local,2,عام`].join('\n'));
     check('البريد المستخدم بيتمسك في المراجعة', /البريد مستخدم لحساب تاني/.test(text), text.replace(/\s+/g, ' ').slice(0, 300));
     check('والصف مش محسوب جاهز', /0 جاهز/.test(text), text.replace(/\s+/g, ' ').slice(0, 300));
 
@@ -212,10 +218,10 @@ async function pasteCsv(page, csv) {
       `CREATE TRIGGER test_import_boom BEFORE INSERT ON User WHEN NEW.phone = '${phones.rollback3}' BEGIN SELECT RAISE(ABORT, 'boom'); END;`,
     );
     text = await pasteCsv(page, [
-      'الاسم,الموبايل',
-      `صف أول ${STAMP},${phones.rollback1}`,
-      `صف تاني ${STAMP},${phones.rollback2}`,
-      `صف بيفشل ${STAMP},${phones.rollback3}`,
+      'الاسم,الموبايل,الصف,المرحلة',
+      `صف أول ${STAMP},${phones.rollback1},2,عام`,
+      `صف تاني ${STAMP},${phones.rollback2},2,عام`,
+      `صف بيفشل ${STAMP},${phones.rollback3},2,عام`,
     ].join('\n'));
     check('التلاتة جاهزين قبل التنفيذ', /3 جاهز/.test(text), text.replace(/\s+/g, ' ').slice(0, 300));
     await clickText(page, 'اعمل');
@@ -233,7 +239,7 @@ async function pasteCsv(page, csv) {
 
     // ── ٨) رفع ملف بأعمدة إنجليزي
     const csvPath = `/tmp/import-${STAMP}.csv`;
-    fs.writeFileSync(csvPath, `name,phone,grade\nطالب ملف ${STAMP},${phones.upload},3\n`);
+    fs.writeFileSync(csvPath, `name,phone,grade,stage\nطالب ملف ${STAMP},${phones.upload},3,عام\n`);
     await page.goto(`${BASE}/admin/students/import`, { waitUntil: 'networkidle2' });
     await s(700);
     const input = await page.$('input[type="file"]');

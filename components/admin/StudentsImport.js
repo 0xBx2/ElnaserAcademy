@@ -5,7 +5,7 @@ import { commitStudentsImport, previewStudentsImport } from '@/lib/actions/stude
 
 /** استيراد طلاب من CSV على خطوتين: مراجعة الأول، وبعدين تنفيذ. */
 /** مثال في الخانة: إنجليزي بالكامل — العربي جوه خانة LTR بيتقلب مهما عزلناه. */
-const PLACEHOLDER = 'name,phone,grade\nAhmed Mahmoud,01012345678,2';
+const PLACEHOLDER = 'name,phone,grade,stage\nAhmed Mahmoud,01012345678,2,عام';
 
 export default function StudentsImport() {
   const [preview, previewAction, previewPending] = useActionState(previewStudentsImport, null);
@@ -31,8 +31,8 @@ export default function StudentsImport() {
               <span className="small muted">{fileName || 'مفيش ملف مختار — أو الصق المحتوى تحت'}</span>
             </label>
             <span className="small muted">
-              الأعمدة: الاسم، الموبايل، ولي الأمر (اختياري)، الصف (اختياري)، البريد (اختياري) — أو
-              بالإنجليزي <span dir="ltr" className="mono">name, phone, guardian, grade, email</span>. كل الحسابات
+              الأعمدة: الاسم، الموبايل، الصف (إلزامي)، المرحلة عام/أزهر (إلزامية)، ولي الأمر (اختياري)، البريد (اختياري) — أو
+              بالإنجليزي <span dir="ltr" className="mono">name, phone, grade, stage, guardian, email</span>. كل الحسابات
               بتتعمل طلاب — مفيش عمود بيعمل أدمن. الملف الكبير بياخد وقت على قد حجمه (حوالي ٢٠٠ طالب = ١٥ ثانية).
             </span>
           </div>
@@ -60,7 +60,7 @@ export default function StudentsImport() {
           <div className="panel-body">
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>سطر</th><th>الاسم</th><th>الموبايل</th><th>الصف</th><th>الحالة</th></tr></thead>
+                <thead><tr><th>سطر</th><th>الاسم</th><th>الموبايل</th><th>الصف</th><th>المرحلة</th><th>الحالة</th></tr></thead>
                 <tbody>
                   {preview.rows.map((row) => (
                     <tr key={row.line}>
@@ -68,6 +68,7 @@ export default function StudentsImport() {
                       <td>{row.name || '—'}</td>
                       <td className="num" dir="ltr">{row.phone || '—'}</td>
                       <td className="small muted">{row.grade || '—'}</td>
+                      <td className="small muted">{row.stage === 'azhar' ? 'أزهر' : row.stage === 'general' ? 'عام' : '—'}</td>
                       <td className="small">
                         {row.problems.length ? <span className="chip chip-danger">{row.problems.join(' · ')}</span>
                           : row.duplicatePhone ? <span className="chip">الرقم مسجل بالفعل — هيتخطى</span>
