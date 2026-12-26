@@ -95,7 +95,7 @@ async function pasteCsv(page, csv) {
       data: {
         name: `أدمن استيراد ${STAMP}`,
         phone: adminPhone,
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(adminPass, 4),
         mustChangePassword: false,
         isActive: true,

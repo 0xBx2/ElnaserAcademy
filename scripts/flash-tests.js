@@ -76,7 +76,7 @@ async function resetStudentPassword(page, studentId, password, expect) {
       data: {
         name: `أدمن الرسائل ${STAMP}`,
         phone: adminPhone,
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(adminPass, 4),
         mustChangePassword: false,
         isActive: true,

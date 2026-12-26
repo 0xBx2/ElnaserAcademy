@@ -80,7 +80,7 @@ function unguardedPages() {
       data: {
         name: `أدمن حارس ${STAMP}`,
         phone: `0155${STAMP}0`.slice(0, 11),
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(`pass-${STAMP}`, 4),
         emailVerified: true,
         isActive: true,

@@ -43,6 +43,11 @@ export default async function AdminHomePage() {
   const since = new Date(Date.now() - 30 * DAY);
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
+  // LessonPurchase مالوش علاقة مباشرة بالدرس في الـschema، فبنفلتر بمعرّفات حصص المادة
+  const subjectLessonIds = subjectId
+    ? (await prisma.lesson.findMany({ where: { course: { subjectId } }, select: { id: true } })).map((row) => row.id)
+    : null;
+
   const [
     students,
     newThisMonth,
@@ -64,7 +69,7 @@ export default async function AdminHomePage() {
       select: { amount: true, reviewedAt: true, createdAt: true },
     }),
     prisma.lessonPurchase.findMany({
-      where: { createdAt: { gte: since }, ...(subjectId ? { lesson: { course: { subjectId } } } : {}) },
+      where: { createdAt: { gte: since }, ...(subjectLessonIds ? { lessonId: { in: subjectLessonIds } } : {}) },
       select: { amount: true, createdAt: true },
     }),
     prisma.course.findMany({

@@ -49,7 +49,7 @@ async function login(page, phone, password) {
       data: {
         name: `أدمن متصفح ${STAMP}`,
         phone: `0177${STAMP}0`.slice(0, 11),
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(password, 4),
         isActive: true,
         mustChangePassword: false,
@@ -122,7 +122,7 @@ async function login(page, phone, password) {
       data: {
         name: `أدمن تفعيل ${STAMP}`,
         phone: `0179${STAMP}0`.slice(0, 11),
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(password, 4),
         isActive: true,
         mustChangePassword: false,

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getCurrentUser } from '@/lib/auth';
+import { superAdminApi } from '@/lib/api-guard';
 import { fmtDateTime } from '@/lib/format';
 import { csvResponse } from '@/lib/csv';
 import { WALLET_KINDS, periodFromQuery } from '@/lib/wallet-report';
@@ -8,8 +8,8 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
-  const user = await getCurrentUser();
-  if (!user || user.role !== 'admin') return new Response('غير مسموح', { status: 403 });
+  const guard = await superAdminApi();
+  if (guard.response) return guard.response;
 
   const url = new URL(request.url);
   const period = periodFromQuery(Object.fromEntries(url.searchParams.entries()));

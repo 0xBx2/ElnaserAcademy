@@ -68,7 +68,7 @@ async function login(page, identifier, password) {
     const adminPass = `admin-pass-${STAMP}`;
     admin = await prisma.user.create({
       data: {
-        name: `أدمن فيديو ${STAMP}`, phone: adminPhone, role: 'admin',
+        name: `أدمن فيديو ${STAMP}`, phone: adminPhone, role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(adminPass, 4), mustChangePassword: false, isActive: true,
       },
     });

@@ -73,7 +73,7 @@ async function submitPasswordForm(page, { current, password, confirm }) {
       data: {
         name: `أدمن كلمة السر ${STAMP}`,
         phone: adminPhone,
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(adminPass, 4),
         mustChangePassword: false,
         isActive: true,

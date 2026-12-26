@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import Busboy from 'busboy';
 import { prisma, uploadDir, uploadPath } from '@/lib/db';
-import { getCurrentUser } from '@/lib/auth';
+import { adminApi, badRequest, forbidden } from '@/lib/api-guard';
 import { logError } from '@/lib/error-log';
 import { revalidatePath } from 'next/cache';
 
@@ -154,8 +154,9 @@ function receiveFile(request, kind) {
 
 export async function POST(request) {
   try {
-  const user = await getCurrentUser();
-  if (!user || user.role !== 'admin') return fail('مش مسموح', 403);
+  const guard = await adminApi();
+  if (guard.response) return guard.response;
+  const user = guard.user;
 
   const url = new URL(request.url);
   const requestedKind = url.searchParams.get('kind');
@@ -172,6 +173,18 @@ export async function POST(request) {
 
   let storedFile = null;
   try {
+    // النطاق قبل أي رفع: صورة المدرس للأدمن الكامل، والفيديو/المذكرة لكورس ضمن نطاقك
+    if (kind === 'teacher') {
+      if (guard.scope.level !== 'super') return forbidden('صور المدرّسين للأدمن الكامل بس');
+    } else if (guard.scope.level === 'subject') {
+      const targetCourseId = kind === 'video'
+        ? (await prisma.lesson.findUnique({ where: { id: lessonId || '' }, select: { courseId: true } }))?.courseId
+        : courseId;
+      if (!targetCourseId) return badRequest('الدرس أو الحصة مش موجودة');
+      const { canManageCourse } = await import('@/lib/access');
+      if (!(await canManageCourse(user, targetCourseId))) return forbidden('الكورس ده مش ضمن نطاقك');
+    }
+
     // فحص المعرّفات قبل استقبال الملف: مفيش فايدة نرفع 512 ميجا وبعدين نرفض
     if (kind === 'teacher') {
       if (!teacherId) throw new Error('المدرّس مش محدد');

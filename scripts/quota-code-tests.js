@@ -88,7 +88,7 @@ async function redeem(page, code, lessonIndex = 0) {
       data: {
         name: `أدمن كوتة ${STAMP}`,
         phone: adminPhone,
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(adminPass, 4),
         mustChangePassword: false,
         isActive: true,

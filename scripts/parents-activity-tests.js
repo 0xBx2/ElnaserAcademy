@@ -51,7 +51,7 @@ const bodyText = (page) => page.evaluate(() => document.body.innerText);
 
     const admin = await prisma.user.create({
       data: {
-        name: `أدمن أولياء ${STAMP}`, phone: adminPhone, role: 'admin',
+        name: `أدمن أولياء ${STAMP}`, phone: adminPhone, role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(adminPass, 4), mustChangePassword: false, isActive: true,
       },
     });

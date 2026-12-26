@@ -51,7 +51,7 @@ async function login(page, identifier, password) {
       data: {
         name: `أدمن إيصال ${STAMP}`,
         phone: adminPhone,
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync(adminPass, 4),
         mustChangePassword: false,
         isActive: true,

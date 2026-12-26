@@ -144,7 +144,7 @@ async function waitForServer(url, timeoutMs = 60000) {
     const prep = spawnSync(process.execPath, ['-e', `
       const { PrismaClient } = require('@prisma/client');
       const prisma = new PrismaClient();
-      prisma.user.updateMany({ where: { role: 'admin' }, data: { mustChangePassword: false } })
+      prisma.user.updateMany({ where: { role: 'admin' }, data: { mustChangePassword: false, adminLevel: 'super' } })
         .then((r) => { console.log('cleared', r.count); return prisma.$disconnect(); })
         .catch(async (e) => { console.error(e.message); await prisma.$disconnect(); process.exit(1); });
     `], { cwd: ROOT, env, encoding: 'utf8' });

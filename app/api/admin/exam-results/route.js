@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getCurrentUser } from '@/lib/auth';
+import { adminApi, forbidden } from '@/lib/api-guard';
 import { fmtDateTime } from '@/lib/format';
 import { csvResponse } from '@/lib/csv';
 
@@ -7,13 +7,22 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
-  const user = await getCurrentUser();
-  if (!user || user.role !== 'admin') return new Response('غير مسموح', { status: 403 });
+  const guard = await adminApi();
+  if (guard.response) return guard.response;
 
   const url = new URL(request.url);
   const examId = url.searchParams.get('examId') || '';
-  const exam = examId ? await prisma.exam.findUnique({ where: { id: examId }, select: { title: true, passScore: true, course: { select: { title: true } } } }) : null;
+  const exam = examId
+    ? await prisma.exam.findUnique({
+        where: { id: examId },
+        select: { title: true, passScore: true, course: { select: { title: true, subjectId: true } } },
+      })
+    : null;
   if (!exam) return new Response('الامتحان مش موجود', { status: 404 });
+  // أدمن المادة مابيصدّرش نتائج امتحان مادة تانية
+  if (guard.scope.level === 'subject' && exam.course?.subjectId !== guard.scope.subjectId) {
+    return forbidden('الامتحان ده مش ضمن نطاقك');
+  }
 
   const attempts = await prisma.attempt.findMany({
     where: { examId, status: 'submitted' },

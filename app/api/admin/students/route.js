@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/db';
-import { getCurrentUser } from '@/lib/auth';
+import { adminApi, subjectFilter } from '@/lib/api-guard';
 import { fmtDate, gradeLabel } from '@/lib/format';
 import { csvResponse } from '@/lib/csv';
 
@@ -7,12 +7,17 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const user = await getCurrentUser();
-  if (!user || user.role !== 'admin') return new Response('غير مسموح', { status: 403 });
+  const guard = await adminApi();
+  if (guard.response) return guard.response;
+  // أدمن المادة بيصدّر طلاب مادته بس
+  const subjectId = subjectFilter(guard.scope);
 
   // حد أقصى للتصدير: ملف بحجم غير محدود بيقفل السيرفر
   const students = await prisma.user.findMany({
-    where: { role: 'student' },
+    where: {
+      role: 'student',
+      ...(subjectId ? { enrollments: { some: { course: { subjectId } } } } : {}),
+    },
     orderBy: { createdAt: 'asc' },
     take: 20000,
     select: {

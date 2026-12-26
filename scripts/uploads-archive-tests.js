@@ -96,7 +96,7 @@ check('أي صيغة تانية بتترفض', !archive.acceptsFormat('something
       data: {
         name: 'أدمن أرشيف',
         phone: `0155${String(Date.now()).slice(-7)}`.slice(0, 11),
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: bcrypt.hashSync('archive-admin-pass', 4),
         mustChangePassword: false,
         isActive: true,

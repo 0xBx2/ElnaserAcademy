@@ -67,7 +67,7 @@ async function main() {
       })
     : await prisma.user.create({
         data: {
-          name: process.env.ADMIN_NAME || 'محمد سامي شهاب',
+          name: process.env.ADMIN_NAME || 'أكاديمية الناصر التعليمية',
           phone,
           email: process.env.ADMIN_EMAIL || null,
           role: 'admin',

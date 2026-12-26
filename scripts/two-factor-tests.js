@@ -29,7 +29,7 @@ const check = (name, ok, extra = '') => {
     data: {
       name: `أدمن 2FA ${STAMP}`,
       phone: `0166${STAMP}0`.slice(0, 11),
-      role: 'admin',
+      role: 'admin', adminLevel: 'super',
       passwordHash: bcrypt.hashSync(`pass-${STAMP}`, 4),
       isActive: true,
       mustChangePassword: false,

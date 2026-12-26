@@ -84,7 +84,7 @@ async function sessionCookie(userId) {
       data: {
         name: 'أدمن بوابة',
         phone: `0155${String(Date.now()).slice(-7)}`.slice(0, 11),
-        role: 'admin',
+        role: 'admin', adminLevel: 'super',
         passwordHash: require('bcryptjs').hashSync('gate-admin-pass', 4),
         mustChangePassword: false,
         isActive: true,
