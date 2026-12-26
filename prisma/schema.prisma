@@ -686,6 +686,7 @@ model OutboundMessage {
   broadcastId String?
   broadcast   Broadcast?      @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
   attempts    Int             @default(0)
+  claimedAt   DateTime? // وقت حجز الرسالة قبل الإرسال (بيمنع الإرسال المكرر)
   error       String?
   scheduledAt DateTime?
   sentAt      DateTime?
