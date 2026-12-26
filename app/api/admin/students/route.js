@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import { sameOriginOk, crossSite } from '@/lib/origin';
 import { adminApi, subjectFilter } from '@/lib/api-guard';
 import { fmtDate, gradeLabel } from '@/lib/format';
 import { csvResponse } from '@/lib/csv';
@@ -6,7 +7,9 @@ import { csvResponse } from '@/lib/csv';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request) {
+  // مصدر الطلب لازم يكون الموقع نفسه (حماية CSRF لمسارات الـAPI)
+  if (!sameOriginOk(request)) return crossSite();
   const guard = await adminApi();
   if (guard.response) return guard.response;
   // أدمن المادة بيصدّر طلاب مادته بس

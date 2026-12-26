@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { sameOriginOk, crossSite } from '@/lib/origin';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { lessonAccess } from '@/lib/access';
@@ -11,6 +12,8 @@ export const dynamic = 'force-dynamic';
 export async function POST(request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });
+  // مصدر الطلب لازم يكون الموقع نفسه (حماية CSRF) — بعد التحقق من الهوية
+  if (!sameOriginOk(request)) return crossSite();
 
   let body = null;
   try {

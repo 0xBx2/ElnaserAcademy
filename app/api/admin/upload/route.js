@@ -4,6 +4,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import Busboy from 'busboy';
 import { prisma, uploadDir, uploadPath } from '@/lib/db';
+import { sameOriginOk, crossSite } from '@/lib/origin';
 import { adminApi, badRequest, forbidden } from '@/lib/api-guard';
 import { logError } from '@/lib/error-log';
 import { revalidatePath } from 'next/cache';
@@ -153,6 +154,8 @@ function receiveFile(request, kind) {
 }
 
 export async function POST(request) {
+  // مصدر الطلب لازم يكون الموقع نفسه (حماية CSRF لمسارات الـAPI)
+  if (!sameOriginOk(request)) return crossSite();
   try {
   const guard = await adminApi();
   if (guard.response) return guard.response;

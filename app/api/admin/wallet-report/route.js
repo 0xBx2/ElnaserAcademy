@@ -1,3 +1,4 @@
+import { sameOriginOk, crossSite } from '@/lib/origin';
 import { prisma } from '@/lib/db';
 import { superAdminApi } from '@/lib/api-guard';
 import { fmtDateTime } from '@/lib/format';
@@ -8,6 +9,8 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
+  // مصدر الطلب لازم يكون الموقع نفسه (حماية CSRF لمسارات الـAPI)
+  if (!sameOriginOk(request)) return crossSite();
   const guard = await superAdminApi();
   if (guard.response) return guard.response;
 
