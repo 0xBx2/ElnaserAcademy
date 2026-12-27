@@ -21,6 +21,8 @@ uploads/*
 !uploads/.gitkeep
 elshehab-data/
 naser-data/
+media-secret
+*.media-secret
 
 # الأسرار
 .env
